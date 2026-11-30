@@ -27,7 +27,7 @@ export const site = {
 	/** Locale used for date formatting. */
 	locale: 'en-GB',
 	/** Default social preview image, relative to /public. */
-	ogImage: '/og-default.png',
+	ogImage: '/og-portfolio.png',
 	/** Whether the "Open to opportunities" status pill is shown in the hero. */
 	availability: {
 		show: false,
