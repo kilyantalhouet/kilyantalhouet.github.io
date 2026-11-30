@@ -1,0 +1,74 @@
+---
+import Icon from '../ui/Icon.astro';
+---
+
+<button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch colour theme">
+	<Icon name="sun" class="theme-toggle__sun" />
+	<Icon name="moon" class="theme-toggle__moon" />
+</button>
+
+<script>
+	function init() {
+		const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+		if (!button) return;
+		const sync = () => {
+			const isLight = document.documentElement.dataset.theme === 'light';
+			button.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
+			button.setAttribute('aria-pressed', String(isLight));
+		};
+		sync();
+		// The header is persisted across navigations; bind only once.
+		if (button.dataset.bound) return;
+		button.dataset.bound = 'true';
+		button.addEventListener('click', () => {
+			const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+			document.documentElement.dataset.theme = next;
+			localStorage.setItem('theme', next);
+			sync();
+		});
+	}
+	document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+	.theme-toggle {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: 999px;
+		border: 1px solid var(--border);
+		color: var(--text-muted);
+		transition:
+			color var(--dur) var(--ease-out),
+			border-color var(--dur) var(--ease-out);
+	}
+
+	.theme-toggle:hover {
+		color: var(--accent);
+		border-color: var(--accent-line);
+	}
+
+	.theme-toggle :global(svg) {
+		grid-area: 1 / 1;
+		transition:
+			opacity var(--dur) var(--ease-out),
+			transform var(--dur-slow) var(--ease-out);
+	}
+
+	.theme-toggle :global(.theme-toggle__moon) {
+		opacity: 0;
+		transform: rotate(-60deg) scale(0.6);
+	}
+
+	:global([data-theme='light']) .theme-toggle :global(.theme-toggle__sun) {
+		opacity: 0;
+		transform: rotate(60deg) scale(0.6);
+	}
+
+	:global([data-theme='light']) .theme-toggle :global(.theme-toggle__moon) {
+		opacity: 1;
+		transform: none;
+	}
+</style>

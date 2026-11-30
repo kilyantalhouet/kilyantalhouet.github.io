@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import RecordList from '../components/sections/RecordList.astro';
+import { getAwards } from '../lib/content';
+import { awardToRecord } from '../lib/records';
+import { site } from '../config/site';
+
+const awards = await getAwards();
+---
+
+<BaseLayout title="Awards" description={`Honors, prizes, scholarships and awards received by ${site.name}.`}>
+	<PageHero
+		index="05"
+		eyebrow="Recognition"
+		title="Honors, prizes & awards"
+		lead="Distinctions, competition results, scholarships and grants."
+	/>
+	<section class="section">
+		<div class="container">
+			<RecordList items={awards.map(awardToRecord)} icon="award" headingLevel="h2" emptyText="No awards listed yet." />
+		</div>
+	</section>
+</BaseLayout>

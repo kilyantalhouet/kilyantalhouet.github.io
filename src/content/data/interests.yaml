@@ -1,0 +1,22 @@
+# Research interests. Lower `order` values appear first.
+# Based on the summary in your LinkedIn profile.
+- id: manipulation
+  title: "Robotic Manipulation"
+  description: "How robots can grasp, handle and assemble objects reliably enough to solve real-world industrial challenges."
+  keywords: ["Manipulation", "Grasping", "ROS"]
+  order: 1
+- id: vision
+  title: "Computer Vision"
+  description: "Perception for robots: turning camera data into information a robot can act on, building on my image-processing work with Python and OpenCV."
+  keywords: ["Perception", "OpenCV", "Image processing"]
+  order: 2
+- id: learning
+  title: "Robot Learning"
+  description: "Learning-based methods that let robots acquire and adapt skills, and how to translate them from research concepts into practical engineering solutions."
+  keywords: ["Robot learning", "AI"]
+  order: 3
+- id: intelligent-manufacturing
+  title: "Intelligent Manufacturing & Digitalization"
+  description: "XR, teleoperation and digital twins as tools for industrial digitalization and smarter manufacturing."
+  keywords: ["XR", "Teleoperation", "Digital twins"]
+  order: 4

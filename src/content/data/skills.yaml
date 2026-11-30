@@ -1,0 +1,19 @@
+# Technical expertise, grouped. Lower `order` values appear first.
+# The grid shows up to 4 groups per row; keep the count at 4 (or 8) for even rows.
+# Languages are shown in the facts list on the About page, not here.
+- id: robotics
+  group: "Robotics & Mechatronics"
+  order: 1
+  items: ["ROS", "Gazebo", "Teleoperation", "Haptic interfaces"]
+- id: programming
+  group: "Programming & Vision"
+  order: 2
+  items: ["Python", "C++", "C#", "OpenCV", "Vision-language-action models (VLAs)"]
+- id: xr
+  group: "XR & Real-time 3D"
+  order: 3
+  items: ["Unity", "OpenXR", "Meta XR SDK", "VR / AR"]
+- id: cad
+  group: "CAD & Design"
+  order: 4
+  items: ["Siemens NX", "Rhino 3D", "Grasshopper"]

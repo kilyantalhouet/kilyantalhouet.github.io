@@ -1,0 +1,83 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { site, activeProfiles } from '../../config/site';
+import { withBase } from '../../lib/paths';
+import '../../styles/global.css';
+
+export interface SeoProps {
+	title?: string;
+	description?: string;
+	image?: string;
+	type?: 'website' | 'article' | 'profile';
+	noindex?: boolean;
+	/** Extra JSON-LD objects for this page. */
+	jsonLd?: Record<string, unknown>[];
+}
+
+const { title, description = site.description, image = site.ogImage, type = 'website', noindex = false, jsonLd = [] } =
+	Astro.props as SeoProps;
+
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} — ${site.title}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(withBase(image), Astro.site);
+
+const person = {
+	'@context': 'https://schema.org',
+	'@type': 'Person',
+	name: site.name,
+	jobTitle: site.title,
+	url: new URL(withBase('/'), Astro.site).toString(),
+	sameAs: activeProfiles.map((p) => p.href),
+};
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="generator" content={Astro.generator} />
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex" />}
+
+<link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+<link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+<link rel="sitemap" href={withBase('/sitemap.xml')} />
+
+<meta name="theme-color" content="#08090b" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#f4f5f6" media="(prefers-color-scheme: light)" />
+
+<!-- Open Graph / social -->
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:locale" content={site.locale.replace('-', '_')} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+<script type="application/ld+json" set:html={JSON.stringify([person, ...jsonLd])} />
+
+<!--
+	Theme bootstrap: runs before first paint to avoid a flash of the wrong theme,
+	and re-applies after every client-side navigation.
+-->
+<script is:inline>
+	(() => {
+		const apply = () => {
+			const stored = localStorage.getItem('theme');
+			const theme =
+				stored ?? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+			document.documentElement.dataset.theme = theme;
+			document.documentElement.classList.add('js');
+		};
+		apply();
+		document.addEventListener('astro:after-swap', apply);
+	})();
+</script>
+
+<ClientRouter fallback="swap" />

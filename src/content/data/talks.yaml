@@ -1,0 +1,10 @@
+# Conferences and presentations.
+# type: talk | invited-talk | keynote | poster | workshop | panel | demo
+# The section is hidden on the site while this list is empty. Example entry:
+# - id: talk-1
+#   title: "Presentation title"
+#   event: "Conference name"
+#   type: talk
+#   location: "City, Country"
+#   date: "2025-01"
+[]

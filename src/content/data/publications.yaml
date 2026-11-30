@@ -1,0 +1,24 @@
+# Scientific publications.
+# type:   journal | conference | preprint | book-chapter | thesis | other
+# status: published | accepted | under-review | in-preparation
+# `self` is your name exactly as it appears in `authors`; it is highlighted.
+# Metadata verified against Crossref / DataCite.
+- id: aixvr-2025
+  title: "Extended Reality for Additive Manufacturing: Using Virtual Reality to Enhance Knowledge Accessibility Toward Sustainable Production"
+  authors: ["Gustavo Melo", "Kilyan Emre Talhouet", "Johannes Henrich Schleifenbaum"]
+  self: "Kilyan Emre Talhouet"
+  venue: "2025 IEEE International Conference on Artificial Intelligence and eXtended and Virtual Reality (AIxVR), pp. 414–418"
+  type: conference
+  year: 2025
+  status: published
+  doi: "10.1109/AIxVR63409.2025.00077"
+
+- id: jamtech-2021
+  title: "Embedding information on additively manufactured parts using Mondrian patterns"
+  authors: ["Kilyan Emre Talhouet", "Ulaş Yaman"]
+  self: "Kilyan Emre Talhouet"
+  venue: "Journal of Additive Manufacturing Technologies, Vol. 1, No. 3"
+  type: journal
+  year: 2021
+  status: published
+  doi: "10.18416/JAMTECH.2111586"

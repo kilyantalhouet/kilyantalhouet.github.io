@@ -1,0 +1,48 @@
+# Honors, prizes and awards.
+# type: honor | prize | award | scholarship | grant | fellowship
+# `date` and `issuer` are optional. Entries without a date keep the order below,
+# after the dated ones. Add exact dates where you know them.
+- id: hackastone-mentor
+  title: "Mentor Award — HackaStone 2026"
+  issuer: "HackaStone 2026, International AI in Education Competition"
+  type: award
+  date: "2026-10"
+  description: "Individual award for leadership, supervision and mentorship of the RWTH Aachen team throughout the competition."
+  url: "https://hackastone.varteledu.com/"
+
+- id: hackastone-merit
+  title: "Merit Prize — HackaStone 2026"
+  issuer: "International jury, HackaStone 2026 Grand Finals, Amsterdam"
+  type: prize
+  date: "2026-10"
+  description: "Team award for our AI-powered VR training system for additive manufacturing."
+  url: "https://hackastone.varteledu.com/"
+
+- id: hackastone-chris-dede-cup
+  title: "Chris Dede Cup — HackaStone 2026"
+  issuer: "HackaStone 2026, International AI in Education Competition"
+  type: award
+  date: "2026-10"
+  description: "Named after Harvard Professor Chris Dede, the cup honors selected universities for outstanding contributions to educational innovation and digital transformation through AI. Awarded to the RWTH Aachen team."
+  url: "https://hackastone.varteledu.com/"
+
+- id: vrs-hackathon
+  title: "VR Summit 2025 Hackathon — 1st place"
+  issuer: "Ruhr University Bochum"
+  type: prize
+  date: "2025-10"
+  description: "Team VRombone: a haptic VR rhythm game played on a virtual trombone with SenseGlove force-feedback gloves, using a math-driven, vector-based interaction system instead of physics."
+  url: "https://vrs.ruhr-uni-bochum.de/hackathon-2025/"
+
+- id: zaxe-contest
+  title: "Zaxe Printing Technologies 3D Design Contest — 2nd place"
+  issuer: "Zaxe Printing Technologies"
+  type: prize
+  date: "2021-03"
+  description: "For RadiCup, a 3D-printable cup shaped like a nuclear-waste barrel, with a screw-on bottom cap so only its owner can drink from it."
+
+- id: 3dih-hackathon
+  title: "3DiH Hackathon 2023 — 2nd place"
+  type: prize
+  date: "2023-05"
+  description: "Design Automation for 3D Customizable Confection: randomly generated, customizable mazes printed in chocolate."

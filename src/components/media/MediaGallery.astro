@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import type { Project } from '../../lib/content';
+import { withBase } from '../../lib/paths';
+import ModelViewer from './ModelViewer.astro';
+import YouTubeEmbed from './YouTubeEmbed.astro';
+
+interface Props {
+	media: Project['data']['media'];
+}
+
+const { media } = Astro.props;
+---
+
+{
+	media.length > 0 && (
+		<div class="media" data-reveal-group>
+			{media.map((item) => (
+				<figure class:list={['media__item', `media__item--${item.type}`]} data-reveal>
+					<div class="media__frame">
+						{item.type === 'image' && (
+							<Image src={item.src} alt={item.alt} widths={[640, 1000, 1400, 2000]} sizes="(min-width: 1200px) 1100px, 100vw" />
+						)}
+						{item.type === 'video' && (
+							<video controls preload="metadata" playsinline poster={item.poster ? withBase(item.poster) : undefined} title={item.title}>
+								<source src={withBase(item.src)} />
+								Your browser does not support embedded video.
+							</video>
+						)}
+						{item.type === 'youtube' && <YouTubeEmbed id={item.id} title={item.title} />}
+						{item.type === 'model' && <ModelViewer src={item.src} alt={item.alt} poster={item.poster} />}
+					</div>
+					{item.caption && <figcaption>{item.caption}</figcaption>}
+				</figure>
+			))}
+		</div>
+	)
+}
+
+<style>
+	.media {
+		display: grid;
+		gap: var(--space-6);
+	}
+
+	.media__frame {
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		background: var(--bg-elev);
+	}
+
+	.media__frame :global(img),
+	.media__frame video {
+		width: 100%;
+	}
+
+	figcaption {
+		margin-top: var(--space-3);
+		font-size: var(--text-sm);
+		color: var(--text-subtle);
+	}
+</style>

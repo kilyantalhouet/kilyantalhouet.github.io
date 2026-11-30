@@ -1,0 +1,278 @@
+---
+/**
+ * Decorative hero illustration: a wireframe serial manipulator reaching for a
+ * workpiece, with its reach envelope and a planned approach path.
+ *
+ * The arm is a chain of nested groups (shoulder → elbow → wrist), each rotated
+ * about its own joint, so animating one joint carries the rest of the chain.
+ * Motion is disabled for visitors who prefer reduced motion.
+ */
+---
+
+<div class="hv" aria-hidden="true">
+	<svg viewBox="0 0 480 480" class="hv__svg">
+		<defs>
+			<radialGradient id="hv-glow" cx="50%" cy="50%" r="50%">
+				<stop offset="0%" style="stop-color: var(--accent); stop-opacity: 0.14"></stop>
+				<stop offset="100%" style="stop-color: var(--accent); stop-opacity: 0"></stop>
+			</radialGradient>
+		</defs>
+		<circle cx="250" cy="250" r="220" class="hv__glow"></circle>
+
+		<!-- Measurement frame -->
+		<g class="hv__frame">
+			<path d="M40 40h28M40 40v28M440 40h-28M440 40v28M40 440h28M40 440v-28M440 440h-28M440 440v-28"></path>
+			<path d="M240 24v24M240 432v24M24 240h24M432 240h24" class="hv__tick"></path>
+		</g>
+
+		<!-- Reach envelope, centred on the shoulder joint -->
+		<path d="M76.7 163.9A215 215 0 0 1 411.7 377.3" class="hv__envelope"></path>
+
+		<!-- Ground and workpiece -->
+		<path d="M110 404h320" class="hv__ground"></path>
+		<path d="M118 404l-8 8M138 404l-8 8M158 404l-8 8M178 404l-8 8M198 404l-8 8M218 404l-8 8M238 404l-8 8M258 404l-8 8" class="hv__hatch"></path>
+		<g class="hv__work">
+			<path d="M378 352l24 12v26l-24 12-24-12v-26z"></path>
+			<path d="M354 364l24 12 24-12M378 376v26" class="hv__inner"></path>
+		</g>
+		<path d="M378 288v54" class="hv__approach"></path>
+		<circle cx="378" cy="364" r="3" class="hv__target"></circle>
+
+		<!-- Base -->
+		<g class="hv__base">
+			<rect x="160" y="392" width="80" height="12" rx="2"></rect>
+			<path d="M176 392l8-40h32l8 40"></path>
+		</g>
+
+		<!-- Kinematic chain -->
+		<g class="hv__j hv__j2">
+			<rect x="189" y="220" width="22" height="120" rx="11" class="hv__link"></rect>
+			<path d="M200 340V220" class="hv__axis"></path>
+
+			<g class="hv__j hv__j3">
+				<rect x="191" y="125" width="18" height="95" rx="9" class="hv__link"></rect>
+				<path d="M200 220V125" class="hv__axis"></path>
+
+				<g class="hv__j hv__j4">
+					<rect x="194" y="95" width="12" height="30" rx="4" class="hv__link"></rect>
+					<!-- Parallel gripper -->
+					<path d="M186 95h28M188 95V77l4-4M212 95V77l-4-4" class="hv__gripper"></path>
+					<circle cx="200" cy="125" r="6" class="hv__joint"></circle>
+				</g>
+
+				<circle cx="200" cy="220" r="9" class="hv__joint"></circle>
+			</g>
+		</g>
+		<circle cx="200" cy="340" r="12" class="hv__joint hv__joint--base"></circle>
+		<circle cx="200" cy="340" r="3.5" class="hv__core"></circle>
+
+		<!-- Axis triad -->
+		<g class="hv__axes">
+			<path d="M64 396l36-21M64 396v-42M64 396l-26-15"></path>
+			<text x="104" y="376">X</text>
+			<text x="60" y="346">Z</text>
+			<text x="26" y="382">Y</text>
+		</g>
+
+		<g class="hv__labels">
+			<text x="292" y="92">SERIAL MANIPULATOR</text>
+			<text x="292" y="106" class="hv__muted">REF.FRAME 00 · BASE</text>
+		</g>
+	</svg>
+</div>
+
+<style>
+	.hv {
+		width: 100%;
+		max-width: 520px;
+		aspect-ratio: 1;
+		margin-inline: auto;
+	}
+
+	.hv__svg {
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+
+	.hv__svg :is(path, rect, circle) {
+		fill: none;
+		stroke-width: 1;
+		vector-effect: non-scaling-stroke;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.hv__glow {
+		fill: url(#hv-glow) !important;
+		stroke: none !important;
+	}
+
+	.hv__frame path {
+		stroke: var(--border-strong);
+	}
+
+	.hv__tick {
+		stroke: var(--text-subtle) !important;
+	}
+
+	.hv__envelope {
+		stroke: var(--accent-line) !important;
+		stroke-dasharray: 2 6;
+	}
+
+	.hv__ground,
+	.hv__hatch {
+		stroke: var(--border-strong) !important;
+	}
+
+	.hv__work path {
+		stroke: var(--text-subtle);
+	}
+
+	.hv__inner {
+		stroke-dasharray: 3 4;
+	}
+
+	.hv__approach {
+		stroke: var(--accent) !important;
+		stroke-dasharray: 3 5;
+		opacity: 0.7;
+	}
+
+	.hv__target {
+		fill: var(--accent) !important;
+		stroke: none !important;
+	}
+
+	.hv__base :is(rect, path) {
+		stroke: var(--text-muted);
+		stroke-width: 1.25;
+	}
+
+	.hv__link {
+		stroke: var(--text-muted) !important;
+		stroke-width: 1.25 !important;
+		fill: var(--bg) !important;
+	}
+
+	.hv__axis {
+		stroke: var(--accent-line) !important;
+		stroke-dasharray: 2 4;
+	}
+
+	.hv__gripper {
+		stroke: var(--text-muted) !important;
+		stroke-width: 1.25 !important;
+	}
+
+	.hv__joint {
+		stroke: var(--accent) !important;
+		fill: var(--bg) !important;
+	}
+
+	.hv__core {
+		fill: var(--accent) !important;
+		stroke: none !important;
+	}
+
+	.hv__axes path {
+		stroke: var(--accent);
+	}
+
+	.hv__svg text {
+		font-family: var(--font-mono);
+		font-size: 10px;
+		letter-spacing: 0.12em;
+		fill: var(--text-subtle);
+	}
+
+	.hv__axes text {
+		fill: var(--accent);
+	}
+
+	.hv__muted {
+		opacity: 0.7;
+	}
+
+	/* Joint poses. Each group rotates about its own joint, in its parent's frame. */
+	.hv__j {
+		transform-box: view-box;
+	}
+
+	.hv__j2 {
+		transform-origin: 200px 340px;
+		transform: rotate(25deg);
+	}
+
+	.hv__j3 {
+		transform-origin: 200px 220px;
+		transform: rotate(70deg);
+	}
+
+	.hv__j4 {
+		transform-origin: 200px 125px;
+		transform: rotate(40deg);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.hv__j2 {
+			animation: hv-j2 9s var(--ease-in-out) infinite alternate;
+		}
+
+		.hv__j3 {
+			animation: hv-j3 9s var(--ease-in-out) infinite alternate;
+		}
+
+		.hv__j4 {
+			animation: hv-j4 9s var(--ease-in-out) infinite alternate;
+		}
+
+		.hv__core {
+			animation: hv-pulse 3.2s var(--ease-in-out) infinite;
+		}
+
+		.hv__approach {
+			animation: hv-dash 2.4s linear infinite;
+		}
+	}
+
+	@keyframes hv-j2 {
+		from {
+			transform: rotate(18deg);
+		}
+		to {
+			transform: rotate(31deg);
+		}
+	}
+
+	@keyframes hv-j3 {
+		from {
+			transform: rotate(80deg);
+		}
+		to {
+			transform: rotate(62deg);
+		}
+	}
+
+	@keyframes hv-j4 {
+		from {
+			transform: rotate(30deg);
+		}
+		to {
+			transform: rotate(52deg);
+		}
+	}
+
+	@keyframes hv-pulse {
+		50% {
+			opacity: 0.35;
+		}
+	}
+
+	@keyframes hv-dash {
+		to {
+			stroke-dashoffset: -16;
+		}
+	}
+</style>

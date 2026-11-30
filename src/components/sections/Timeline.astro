@@ -1,0 +1,233 @@
+---
+/**
+ * Vertical career / education timeline.
+ * Accepts normalised entries — see `toTimeline*` helpers in src/lib/timeline.ts.
+ */
+import { formatRange, isoDate } from '../../lib/dates';
+import PlaceholderBadge from '../ui/PlaceholderBadge.astro';
+import Tag from '../ui/Tag.astro';
+import type { TimelineEntry } from '../../lib/timeline';
+
+interface Props {
+	items: TimelineEntry[];
+	headingLevel?: 'h2' | 'h3';
+	showKind?: boolean;
+}
+
+const { items, headingLevel = 'h3', showKind = false } = Astro.props;
+const Heading = headingLevel;
+---
+
+<ol class="timeline" role="list" data-reveal-group>
+	{
+		items.map((item) => (
+			<li class="tl" data-kind={item.kind} data-reveal>
+				<div class="tl__when">
+					<time datetime={isoDate(item.start)} class="mono">
+						{formatRange(item.start, item.end)}
+					</time>
+					{item.end === 'present' && <span class="tl__live">Current</span>}
+				</div>
+				<div class="tl__marker" aria-hidden="true" />
+				<div class="tl__body">
+					<div class="tl__labels">
+						{showKind && <span class="eyebrow tl__kind">{item.kindLabel}</span>}
+						<PlaceholderBadge show={item.placeholder} />
+					</div>
+					<Heading class="tl__title">{item.title}</Heading>
+					<p class="tl__org">
+						{item.url ? (
+							<a href={item.url} target="_blank" rel="noopener noreferrer">
+								{item.organization}
+							</a>
+						) : (
+							item.organization
+						)}
+						{item.location && <span class="tl__loc"> · {item.location}</span>}
+						{item.meta && <span class="tl__loc"> · {item.meta}</span>}
+					</p>
+					{item.summary && <p class="tl__summary">{item.summary}</p>}
+					{item.detail && (
+						<p class="tl__detail">
+							<span class="eyebrow">{item.detail.label}</span> {item.detail.value}
+						</p>
+					)}
+					{item.highlights.length > 0 && (
+						<ul class="tl__highlights">
+							{item.highlights.map((h) => (
+								<li>{h}</li>
+							))}
+						</ul>
+					)}
+					{item.tags.length > 0 && (
+						<div class="tl__tags">
+							{item.tags.map((t) => (
+								<Tag>{t}</Tag>
+							))}
+						</div>
+					)}
+				</div>
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	.timeline {
+		position: relative;
+		display: grid;
+		gap: var(--space-7);
+	}
+
+	.tl {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1rem 1fr;
+		grid-template-areas:
+			'marker when'
+			'marker body';
+		column-gap: var(--space-5);
+		row-gap: var(--space-2);
+	}
+
+	/* Continuous rail */
+	.tl::before {
+		content: '';
+		position: absolute;
+		left: calc(0.5rem - 0.5px);
+		top: 1.1rem;
+		bottom: calc(var(--space-7) * -1);
+		width: 1px;
+		background: var(--border-strong);
+	}
+
+	.tl:last-child::before {
+		background: linear-gradient(var(--border-strong), transparent);
+		bottom: 0;
+	}
+
+	@media (min-width: 800px) {
+		.tl {
+			grid-template-columns: 13rem 1rem 1fr;
+			grid-template-areas: 'when marker body';
+			column-gap: var(--space-6);
+		}
+
+		.tl::before {
+			left: calc(13rem + var(--space-6) + 0.5rem - 0.5px);
+		}
+	}
+
+	.tl__when {
+		grid-area: when;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2);
+		font-size: var(--text-sm);
+		color: var(--text-subtle);
+		padding-top: 0.15rem;
+	}
+
+	@media (min-width: 800px) {
+		.tl__when {
+			justify-content: flex-end;
+			text-align: right;
+			align-self: start;
+		}
+	}
+
+	.tl__live {
+		font-family: var(--font-mono);
+		font-size: 0.625rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
+
+	.tl__marker {
+		grid-area: marker;
+		position: relative;
+		z-index: 1;
+		width: 1rem;
+		height: 1rem;
+		margin-top: 0.3rem;
+		border-radius: 50%;
+		border: 1px solid var(--accent-line);
+		background: var(--bg);
+	}
+
+	.tl__marker::after {
+		content: '';
+		position: absolute;
+		inset: 4px;
+		border-radius: 50%;
+		background: var(--accent);
+	}
+
+	.tl__body {
+		grid-area: body;
+		max-width: 66ch;
+	}
+
+	.tl__labels {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3);
+		margin-bottom: var(--space-2);
+	}
+
+	.tl__labels:empty {
+		display: none;
+	}
+
+	.tl__kind {
+		color: var(--accent);
+	}
+
+	.tl__title {
+		font-size: var(--text-lg);
+		font-weight: 500;
+	}
+
+	.tl__org {
+		margin-top: var(--space-1);
+		color: var(--text);
+	}
+
+	.tl__loc {
+		color: var(--text-subtle);
+	}
+
+	.tl__summary,
+	.tl__highlights {
+		margin-top: var(--space-3);
+		color: var(--text-muted);
+	}
+
+	.tl__detail {
+		margin-top: var(--space-3);
+		color: var(--text-muted);
+		font-size: var(--text-sm);
+	}
+
+	.tl__detail .eyebrow {
+		margin-right: var(--space-2);
+	}
+
+	.tl__highlights {
+		padding-left: 1.1em;
+	}
+
+	.tl__highlights li::marker {
+		color: var(--accent);
+	}
+
+	.tl__tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-top: var(--space-4);
+	}
+</style>

@@ -1,0 +1,59 @@
+# Professional experience and internships.
+# type: work | internship
+- id: dap-associate-researcher
+  type: work
+  role: "Associate Researcher"
+  organization: "Digital Additive Production (DAP), RWTH Aachen University"
+  location: "Aachen, Germany"
+  start: "2026-03"
+  end: present
+  # TODO: add a one-line summary of your current research focus.
+
+- id: dap-research-assistant
+  type: work
+  role: "Research Assistant in Industrial Metaverse"
+  organization: "Digital Additive Production (DAP), RWTH Aachen University"
+  location: "Aachen, Germany"
+  start: "2022-12"
+  end: "2026-03"
+  highlights:
+    - "Developed a VR application to teach students the basics of Powder Bed Fusion."
+    - "Incorporated haptic gloves in VR for experiment tasks."
+    - "Implemented the GSV tour of the labs."
+    - "Design modifications for additively manufactured parts using Autodesk Fusion."
+  skills: ["Virtual reality", "Haptics", "Additive manufacturing", "Autodesk Fusion"]
+
+- id: renault
+  type: work
+  role: "Spare Parts and Repair Methods Engineer"
+  organization: "Renault Group"
+  location: "Bursa, Türkiye"
+  start: "2021-08"
+  end: "2022-08"
+  highlights:
+    - "Managed the impacts of serial-life body part modifications on after-sales parts for body-in-white."
+    - "Standardised two front-hood models into one, with an economic impact of 17k€ per year."
+  skills: ["Body-in-white", "After-sales", "CMM analysis"]
+
+- id: bonnans
+  type: internship
+  role: "Mechanical Engineering Intern"
+  organization: "Bonnans SA"
+  location: "Marignane, France"
+  start: "2019-08"
+  end: "2019-09"
+  highlights:
+    - "Followed the manufacturing processes of helicopter parts for Airbus Helicopters."
+    - "Observed the maintenance and repair processes of used parts."
+
+- id: hms-makina
+  type: internship
+  role: "Mechanical Engineering Intern"
+  organization: "HMS Makina Sanayi"
+  location: "Manisa, Türkiye"
+  start: "2019-06"
+  end: "2019-07"
+  highlights:
+    - "Drew CAD models of parts using Siemens NX."
+    - "Learned more than 40 manufacturing and quality-control methods at a supplier to Boeing, Bombardier and Airbus."
+  skills: ["Siemens NX", "Manufacturing", "Quality control"]

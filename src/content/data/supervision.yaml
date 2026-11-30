@@ -1,0 +1,30 @@
+# Supervised theses.
+# level:  bachelor | master | phd | other
+# role:   supervisor | co-supervisor | advisor   (optional — leave out to hide)
+# status: completed | ongoing
+# student: optional — only add a name with the student's consent.
+# summary: optional one-line description of the topic.
+# order:   optional manual order within the same year (lower = first).
+- id: sim-to-real-imitation-learning
+  level: bachelor
+  title: "Sim-to-real imitation learning using real and digital twin demonstrations on a robot arm"
+  order: 2
+  institution: "RWTH Aachen University"
+  year: 2026
+  status: ongoing
+
+- id: fdm-digital-twin
+  level: bachelor
+  title: "Development of a digital twin for monitoring and parameter optimisation in FDM additive manufacturing"
+  order: 3
+  institution: "RWTH Aachen University"
+  year: 2026
+  status: ongoing
+
+- id: grasp-planning-fdm-removal
+  level: master
+  title: "Geometry-based grasp planning and automated removal of FDM-printed parts using a low-cost robotic manipulator"
+  order: 1
+  institution: "RWTH Aachen University"
+  year: 2026
+  status: ongoing

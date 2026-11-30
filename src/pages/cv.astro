@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import CvDownload from '../components/sections/CvDownload.astro';
+import { withBase } from '../lib/paths';
+import { getSupervision, getTalks } from '../lib/content';
+import { cv, site } from '../config/site';
+import Icon from '../components/ui/Icon.astro';
+
+const [talks, supervision] = await Promise.all([getTalks(), getSupervision()]);
+
+const sections = [
+	{ href: '/experience#work', label: 'Professional experience' },
+	{ href: '/experience#internships', label: 'Internships' },
+	{ href: '/experience#education', label: 'Education' },
+	{ href: '/research#publications', label: 'Publications' },
+	...(talks.length ? [{ href: '/research#talks', label: 'Conferences & presentations' }] : []),
+	...(supervision.length ? [{ href: '/research#supervision', label: 'Supervised theses' }] : []),
+	{ href: '/awards', label: 'Honors & awards' },
+	{ href: '/about#expertise', label: 'Technical expertise' },
+	{ href: '/projects', label: 'Projects' },
+];
+---
+
+<BaseLayout title="CV" description={`Curriculum vitae of ${site.name}.`} noindex={!cv.available}>
+	<PageHero
+		index="06"
+		eyebrow="Curriculum vitae"
+		title="Download CV"
+		lead="A PDF version of my curriculum vitae. Every section is also available on this website."
+	/>
+	<section class="section">
+		<div class="container container-narrow">
+			<CvDownload />
+
+			<h2 class="cv-nav__title eyebrow">Browse online</h2>
+			<ul class="cv-nav" role="list" data-reveal-group>
+				{
+					sections.map((s) => (
+						<li data-reveal>
+							<a href={withBase(s.href)}>
+								{s.label}
+								<Icon name="arrow-right" size={16} />
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.cv-nav__title {
+		margin-top: var(--space-9);
+		margin-bottom: var(--space-4);
+	}
+
+	.cv-nav {
+		border-top: 1px solid var(--border);
+	}
+
+	.cv-nav a {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: var(--space-4) 0;
+		border-bottom: 1px solid var(--border);
+		text-decoration: none;
+		font-size: var(--text-md);
+	}
+
+	.cv-nav a :global(svg) {
+		color: var(--text-subtle);
+		transition:
+			transform var(--dur) var(--ease-out),
+			color var(--dur) var(--ease-out);
+	}
+
+	.cv-nav a:hover :global(svg) {
+		color: var(--accent);
+		transform: translateX(3px);
+	}
+</style>

@@ -1,16 +1,463 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { cv, site } from '../config/site';
+import { projectCategories } from '../config/categories';
+import {
+	getEducation,
+	getExperience,
+	getFeaturedProjects,
+	getInterests,
+	getProjects,
+	getPublications,
+	getSupervision,
+} from '../lib/content';
+import { educationToTimeline, experienceToTimeline, sortTimeline } from '../lib/timeline';
+import { withBase } from '../lib/paths';
+import Button from '../components/ui/Button.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import HeroVisual from '../components/sections/HeroVisual.astro';
+import ProjectCard from '../components/projects/ProjectCard.astro';
+import InterestGrid from '../components/sections/InterestGrid.astro';
+import PublicationList from '../components/sections/PublicationList.astro';
+import Timeline from '../components/sections/Timeline.astro';
+import RecordList from '../components/sections/RecordList.astro';
+import { supervisionToRecord } from '../lib/records';
+import Icon from '../components/ui/Icon.astro';
+
+const [featured, allProjects, interests, publications, education, experience, supervision] = await Promise.all([
+	getFeaturedProjects(3),
+	getProjects(),
+	getInterests(),
+	getPublications(),
+	getEducation(),
+	getExperience(),
+	getSupervision(),
+]);
+
+const timeline = sortTimeline([
+	...education.map(educationToTimeline),
+	...experience.map(experienceToTimeline),
+]).slice(0, 3);
+
+const categoryCounts = projectCategories.map((c) => ({
+	...c,
+	count: allProjects.filter((p) => p.data.category === c.id || p.data.secondaryCategories.includes(c.id))
+		.length,
+}));
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout>
+	<!-- Hero -->
+	<section class="hero">
+		<div class="container hero__grid">
+			<div class="hero__copy">
+				{
+					site.availability.show && (
+						<p class="hero__status" data-reveal>
+							<span class="hero__dot" aria-hidden="true" />
+							{site.availability.label}
+						</p>
+					)
+				}
+				<h1 class="hero__title" data-reveal>
+					<span class="hero__name">{site.name}</span>
+					<span class="hero__role">{site.title}</span>
+				</h1>
+				<p class="hero__tagline lead" data-reveal>{site.tagline}</p>
+				<div class="hero__actions" data-reveal>
+					<Button href="/projects" variant="primary" icon="arrow-right">View projects</Button>
+					{
+						cv.available ? (
+							<Button href={cv.file} icon="download" download>
+								Download CV
+							</Button>
+						) : (
+							<Button href="/contact">Get in touch</Button>
+						)
+					}
+				</div>
+			</div>
+			<div class="hero__visual" data-reveal>
+				<HeroVisual />
+			</div>
+		</div>
+
+		<div class="container">
+			<dl class="hero__specs" data-reveal-group>
+				<div data-reveal>
+					<dt class="eyebrow">Projects</dt>
+					<dd>{String(allProjects.length).padStart(2, '0')}</dd>
+				</div>
+				<div data-reveal>
+					<dt class="eyebrow">Publications</dt>
+					<dd>{String(publications.length).padStart(2, '0')}</dd>
+				</div>
+				<div data-reveal>
+					<dt class="eyebrow">Theses supervised</dt>
+					<dd>{String(supervision.length).padStart(2, '0')}</dd>
+				</div>
+				<div data-reveal>
+					<dt class="eyebrow">Based in</dt>
+					<dd class="hero__loc">{site.location}</dd>
+				</div>
+			</dl>
+		</div>
+	</section>
+
+	<!-- Disciplines -->
+	<section class="section" aria-labelledby="disciplines">
+		<div class="container">
+			<SectionHeading
+				index="01"
+				eyebrow="Disciplines"
+				title="Robotics, built on mechanical engineering."
+				id="disciplines"
+				align="split"
+				lead="I combine engineering fundamentals with software: ROS integration and vehicle teleoperation, XR interfaces, computer vision and mechanical design from CAD to prototype."
+			/>
+			<ul class="disc" role="list" data-reveal-group>
+				{
+					categoryCounts.map((c, i) => (
+						<li data-reveal>
+							<a href={withBase(`/projects?category=${c.id}`)} class="disc__item">
+								<span class="disc__num mono">{String(i + 1).padStart(2, '0')}</span>
+								<span class="disc__label">{c.label}</span>
+								<span class="disc__desc">{c.description}</span>
+								<span class="disc__count mono">
+									{c.count} {c.count === 1 ? 'project' : 'projects'}
+									<Icon name="arrow-right" size={14} />
+								</span>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+
+	<!-- Featured projects -->
+	{
+		featured.length > 0 && (
+			<section class="section" aria-labelledby="featured">
+				<div class="container">
+					<SectionHeading index="02" eyebrow="Selected work" title="Featured projects" id="featured" align="split">
+						<div class="sh-action">
+							<Button href="/projects" variant="ghost" icon="arrow-right">
+								All projects
+							</Button>
+						</div>
+					</SectionHeading>
+					<div class="featured" data-reveal-group>
+						{featured.map((p) => (
+							<ProjectCard project={p} />
+						))}
+					</div>
+				</div>
+			</section>
+		)
+	}
+
+	<!-- Research interests -->
+	<section class="section" aria-labelledby="interests">
+		<div class="container">
+			<SectionHeading index="03" eyebrow="Research" title="Research interests" id="interests" align="split">
+				<div class="sh-action">
+					<Button href="/research" variant="ghost" icon="arrow-right">Publications & talks</Button>
+				</div>
+			</SectionHeading>
+			<InterestGrid interests={interests} />
+		</div>
+	</section>
+
+	<!-- Recent publications -->
+	{
+		publications.length > 0 && (
+			<section class="section" aria-labelledby="recent-pubs">
+				<div class="container">
+					<SectionHeading index="04" eyebrow="Output" title="Recent publications" id="recent-pubs" align="split">
+						<div class="sh-action">
+							<Button href="/research#publications" variant="ghost" icon="arrow-right">
+								All publications
+							</Button>
+						</div>
+					</SectionHeading>
+					<PublicationList publications={publications.slice(0, 3)} groupByYear={false} />
+				</div>
+			</section>
+		)
+	}
+
+	<!-- Mentoring -->
+	{
+		supervision.length > 0 && (
+			<section class="section" aria-labelledby="mentoring">
+				<div class="container">
+					<SectionHeading index="05" eyebrow="Mentoring" title="Supervised theses" id="mentoring" align="split">
+						<div class="sh-action">
+							<Button href="/research#supervision" variant="ghost" icon="arrow-right">
+								All supervised theses
+							</Button>
+						</div>
+					</SectionHeading>
+					<RecordList items={supervision.slice(0, 3).map(supervisionToRecord)} icon="users" />
+				</div>
+			</section>
+		)
+	}
+
+	<!-- Career snapshot -->
+	<section class="section" aria-labelledby="career">
+		<div class="container">
+			<SectionHeading index={supervision.length > 0 ? '06' : '05'} eyebrow="Trajectory" title="Career & education" id="career" align="split">
+				<div class="sh-action">
+					<Button href="/experience" variant="ghost" icon="arrow-right">Full timeline</Button>
+				</div>
+			</SectionHeading>
+			<Timeline items={timeline} showKind />
+		</div>
+	</section>
+
+	<!-- Contact CTA -->
+	<section class="section">
+		<div class="container">
+			<div class="cta" data-reveal>
+				<p class="eyebrow">{supervision.length > 0 ? '07' : '06'} — Contact</p>
+				<h2 class="cta__title">Interested in collaborating on research or engineering work?</h2>
+				<div class="cta__actions">
+					<Button href="/contact" variant="primary" icon="arrow-right">Contact</Button>
+					{cv.available && <Button href="/cv">Curriculum vitae</Button>}
+				</div>
+			</div>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	/* Hero */
+	.hero {
+		padding-top: clamp(3rem, 2rem + 5vw, 7rem);
+		padding-bottom: var(--space-6);
+	}
+
+	.hero__grid {
+		display: grid;
+		gap: var(--space-7);
+		align-items: center;
+	}
+
+	@media (min-width: 960px) {
+		.hero__grid {
+			grid-template-columns: 1.15fr 0.85fr;
+			gap: var(--space-8);
+		}
+	}
+
+	.hero__status {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-3);
+		padding: 0.35rem 0.85rem;
+		margin-bottom: var(--space-6);
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		letter-spacing: 0.04em;
+		color: var(--text-muted);
+		background: color-mix(in srgb, var(--surface) 70%, transparent);
+	}
+
+	.hero__dot {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--accent);
+		box-shadow: 0 0 0 4px var(--accent-soft);
+	}
+
+	.hero__title {
+		display: grid;
+		gap: var(--space-3);
+	}
+
+	.hero__name {
+		display: block;
+	}
+
+	.hero__role {
+		display: block;
+		font-size: var(--text-xl);
+		font-weight: 400;
+		letter-spacing: -0.02em;
+		color: var(--text-muted);
+	}
+
+	.hero__tagline {
+		margin-top: var(--space-6);
+	}
+
+	.hero__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+		margin-top: var(--space-7);
+	}
+
+	.hero__visual {
+		order: -1;
+		max-width: 360px;
+		width: 100%;
+		margin-inline: auto;
+	}
+
+	@media (min-width: 960px) {
+		.hero__visual {
+			order: 0;
+			max-width: none;
+		}
+	}
+
+	.hero__specs {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		margin-top: clamp(3rem, 2rem + 4vw, 6rem);
+		border-top: 1px solid var(--border);
+	}
+
+	@media (min-width: 800px) {
+		.hero__specs {
+			grid-template-columns: repeat(4, 1fr);
+		}
+	}
+
+	.hero__specs > div {
+		padding: var(--space-5) var(--space-4) var(--space-5) 0;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.hero__specs dd {
+		margin-top: var(--space-2);
+		font-size: var(--text-xl);
+		font-weight: 400;
+		letter-spacing: -0.02em;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.hero__specs dd.hero__loc {
+		font-size: var(--text-md);
+		color: var(--text-muted);
+	}
+
+	/* Disciplines */
+	.disc {
+		border-top: 1px solid var(--border);
+	}
+
+	.disc__item {
+		display: grid;
+		grid-template-columns: 2.5rem 1fr auto;
+		grid-template-areas:
+			'num label count'
+			'num desc desc';
+		gap: var(--space-1) var(--space-4);
+		padding: var(--space-5) 0;
+		border-bottom: 1px solid var(--border);
+		text-decoration: none;
+		transition: padding var(--dur) var(--ease-out);
+	}
+
+	@media (min-width: 800px) {
+		.disc__item {
+			grid-template-columns: 4rem 1fr 1.4fr auto;
+			grid-template-areas: 'num label desc count';
+			align-items: baseline;
+			padding: var(--space-6) 0;
+		}
+	}
+
+	.disc__item:hover {
+		color: inherit;
+	}
+
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.disc__item:hover {
+			padding-left: var(--space-4);
+		}
+	}
+
+	.disc__num {
+		grid-area: num;
+		font-size: var(--text-xs);
+		color: var(--accent);
+	}
+
+	.disc__label {
+		grid-area: label;
+		font-size: var(--text-lg);
+		font-weight: 450;
+		letter-spacing: -0.015em;
+	}
+
+	.disc__desc {
+		grid-area: desc;
+		color: var(--text-muted);
+		font-size: var(--text-sm);
+	}
+
+	.disc__count {
+		grid-area: count;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		font-size: var(--text-xs);
+		color: var(--text-subtle);
+		white-space: nowrap;
+		transition: color var(--dur) var(--ease-out);
+	}
+
+	.disc__item:hover .disc__count {
+		color: var(--accent);
+	}
+
+	.featured {
+		display: grid;
+		gap: var(--space-5);
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+	}
+
+	.sh-action {
+		display: flex;
+		align-items: end;
+	}
+
+	@media (min-width: 900px) {
+		.sh-action {
+			justify-content: flex-end;
+		}
+	}
+
+	/* CTA */
+	.cta {
+		position: relative;
+		padding: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		background:
+			radial-gradient(ellipse 60% 80% at 100% 0%, var(--accent-soft), transparent 70%),
+			var(--surface);
+		overflow: hidden;
+	}
+
+	.cta__title {
+		margin-top: var(--space-4);
+		max-width: 22ch;
+		font-size: var(--text-2xl);
+	}
+
+	.cta__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+		margin-top: var(--space-6);
+	}
+</style>

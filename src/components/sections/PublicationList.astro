@@ -1,0 +1,224 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { labels } from '../../lib/labels';
+import { withBase } from '../../lib/paths';
+import Icon from '../ui/Icon.astro';
+import PlaceholderBadge from '../ui/PlaceholderBadge.astro';
+import Tag from '../ui/Tag.astro';
+
+interface Props {
+	publications: CollectionEntry<'publications'>[];
+	groupByYear?: boolean;
+	headingLevel?: 'h3' | 'h4';
+}
+
+const { publications, groupByYear = true, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+
+const years = groupByYear
+	? [...new Set(publications.map((p) => p.data.year))]
+	: [null];
+---
+
+<div class="pubs">
+	{
+		years.map((year) => (
+			<section
+				class:list={['pubs__group', { 'pubs__group--dated': year }]}
+				aria-label={year ? `Publications from ${year}` : undefined}
+			>
+				{year && <p class="pubs__year mono" aria-hidden="true">{year}</p>}
+				<ol class="pubs__list" role="list" data-reveal-group>
+					{publications
+						.filter((p) => !year || p.data.year === year)
+						.map(({ data }) => {
+							const doiUrl = data.doi ? `https://doi.org/${data.doi}` : undefined;
+							const primary = data.url || doiUrl;
+							return (
+								<li class="pub" data-reveal>
+									<div class="pub__labels">
+										<span class="eyebrow">{labels.publicationType[data.type]}</span>
+										{data.status !== 'published' && (
+											<Tag variant="accent">{labels.publicationStatus[data.status]}</Tag>
+										)}
+										<PlaceholderBadge show={data.placeholder} />
+									</div>
+									<Heading class="pub__title">
+										{primary ? (
+											<a href={primary} target="_blank" rel="noopener noreferrer">
+												{data.title}
+											</a>
+										) : (
+											data.title
+										)}
+									</Heading>
+									<p class="pub__authors">
+										{data.authors.map((a, i) => (
+											<>
+												{a === data.self ? <strong>{a}</strong> : a}
+												{i < data.authors.length - 1 && ', '}
+											</>
+										))}
+									</p>
+									<p class="pub__venue">
+										<em>{data.venue}</em>, {data.year}
+									</p>
+									{data.abstract && (
+										<details class="pub__abstract">
+											<summary>Abstract</summary>
+											<p>{data.abstract}</p>
+										</details>
+									)}
+									{(doiUrl || data.pdf || data.bibtex) && (
+										<div class="pub__links">
+											{doiUrl && (
+												<a href={doiUrl} target="_blank" rel="noopener noreferrer">
+													DOI <Icon name="arrow-up-right" size={14} />
+												</a>
+											)}
+											{data.pdf && (
+												<a href={withBase(data.pdf)}>
+													PDF <Icon name="download" size={14} />
+												</a>
+											)}
+											{data.bibtex && (
+												<details class="pub__bib">
+													<summary>BibTeX</summary>
+													<pre>{data.bibtex}</pre>
+												</details>
+											)}
+										</div>
+									)}
+								</li>
+							);
+						})}
+				</ol>
+			</section>
+		))
+	}
+</div>
+
+<style>
+	.pubs {
+		display: grid;
+		gap: var(--space-7);
+	}
+
+	.pubs__group {
+		display: grid;
+		gap: var(--space-4);
+	}
+
+	/* The year column only exists when publications are grouped by year. */
+	@media (min-width: 800px) {
+		.pubs__group--dated {
+			grid-template-columns: 8rem 1fr;
+			gap: var(--space-6);
+		}
+	}
+
+	.pubs__year {
+		font-size: var(--text-lg);
+		color: var(--text-subtle);
+		line-height: 1.2;
+	}
+
+	.pubs__list {
+		display: grid;
+		gap: 0;
+		border-top: 1px solid var(--border);
+	}
+
+	.pub {
+		padding-block: var(--space-5);
+		border-bottom: 1px solid var(--border);
+	}
+
+	.pub__labels {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3);
+		margin-bottom: var(--space-2);
+	}
+
+	.pub__title {
+		font-size: var(--text-md);
+		font-weight: 500;
+		line-height: var(--leading-snug);
+	}
+
+	.pub__title a {
+		text-decoration: none;
+	}
+
+	.pub__authors {
+		margin-top: var(--space-2);
+		color: var(--text-muted);
+		font-size: var(--text-sm);
+	}
+
+	.pub__authors strong {
+		color: var(--text);
+		font-weight: 550;
+	}
+
+	.pub__venue {
+		color: var(--text-subtle);
+		font-size: var(--text-sm);
+	}
+
+	.pub__links {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: start;
+		gap: var(--space-4);
+		margin-top: var(--space-3);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+	}
+
+	.pub__links a {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		color: var(--text-muted);
+		text-decoration: none;
+	}
+
+	.pub__links a:hover {
+		color: var(--accent);
+	}
+
+	details summary {
+		cursor: pointer;
+		color: var(--text-muted);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+	}
+
+	details summary:hover {
+		color: var(--accent);
+	}
+
+	.pub__abstract {
+		margin-top: var(--space-3);
+	}
+
+	.pub__abstract p {
+		margin-top: var(--space-2);
+		color: var(--text-muted);
+		font-size: var(--text-sm);
+		max-width: 70ch;
+	}
+
+	.pub__bib pre {
+		margin-top: var(--space-2);
+		padding: var(--space-3);
+		background: var(--bg-elev);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		overflow-x: auto;
+		white-space: pre;
+	}
+</style>

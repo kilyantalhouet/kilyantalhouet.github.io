@@ -1,0 +1,107 @@
+---
+import { activeProfiles, navigation, site } from '../../config/site';
+import { withBase } from '../../lib/paths';
+import Icon from '../ui/Icon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+	<div class="container site-footer__inner">
+		<div class="site-footer__id">
+			<p class="site-footer__name">{site.name}</p>
+			<p class="muted">{site.title}</p>
+		</div>
+
+		<nav aria-label="Footer">
+			<ul role="list" class="site-footer__nav">
+				{
+					navigation.map((item) => (
+						<li>
+							<a href={withBase(item.href)}>{item.label}</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+
+		{
+			activeProfiles.length > 0 && (
+				<ul role="list" class="site-footer__profiles" aria-label="Profiles">
+					{activeProfiles.map((p) => (
+						<li>
+							<a href={p.href} target="_blank" rel="noopener noreferrer me" aria-label={p.label}>
+								<Icon name={p.icon} />
+							</a>
+						</li>
+					))}
+				</ul>
+			)
+		}
+	</div>
+	<div class="container site-footer__meta">
+		<p>© {year} {site.name}</p>
+		<p class="mono">Built with Astro · Hosted on GitHub Pages</p>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		margin-top: auto;
+		border-top: 1px solid var(--border);
+		padding-block: var(--space-8) var(--space-6);
+		font-size: var(--text-sm);
+	}
+
+	.site-footer__inner {
+		display: grid;
+		gap: var(--space-6);
+		grid-template-columns: 1fr;
+	}
+
+	@media (min-width: 800px) {
+		.site-footer__inner {
+			grid-template-columns: 1fr auto auto;
+			align-items: start;
+		}
+	}
+
+	.site-footer__name {
+		font-weight: 500;
+		margin-bottom: var(--space-1);
+	}
+
+	.site-footer__nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-5);
+	}
+
+	.site-footer__nav a,
+	.site-footer__profiles a {
+		color: var(--text-muted);
+		text-decoration: none;
+	}
+
+	.site-footer__nav a:hover,
+	.site-footer__profiles a:hover {
+		color: var(--accent);
+	}
+
+	.site-footer__profiles {
+		display: flex;
+		gap: var(--space-4);
+	}
+
+	.site-footer__meta {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--space-3);
+		margin-top: var(--space-8);
+		padding-top: var(--space-5);
+		border-top: 1px solid var(--border);
+		color: var(--text-subtle);
+		font-size: var(--text-xs);
+	}
+</style>

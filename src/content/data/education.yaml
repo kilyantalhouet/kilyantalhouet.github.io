@@ -1,0 +1,19 @@
+# Education — entries are sorted automatically by date.
+- id: msc-rwth
+  degree: "M.Sc."
+  field: "Automotive Engineering"
+  institution: "RWTH Aachen University"
+  location: "Aachen, Germany"
+  start: "2022-10"
+  end: "2025-12"
+  thesis: "Extended Reality (XR) Interface for Teleoperation of Automated Vehicles — Institut für Kraftfahrzeuge (ika), RWTH Aachen (grade 1.0)"
+
+- id: bsc-metu
+  degree: "B.Sc."
+  field: "Mechanical Engineering"
+  institution: "Middle East Technical University (ODTÜ / METU)"
+  location: "Ankara, Türkiye"
+  start: "2016-09"
+  end: "2021-06"
+  highlights:
+    - "Final design project: Automatic Levelling and Targeting Platform (team lead, grade AA)."

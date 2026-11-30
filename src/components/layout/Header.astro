@@ -1,0 +1,267 @@
+---
+import { navigation, site } from '../../config/site';
+import { isActive, withBase } from '../../lib/paths';
+import Icon from '../ui/Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname;
+---
+
+<header class="site-header" transition:persist="site-header">
+	<div class="container site-header__inner">
+		<a href={withBase('/')} class="brand" aria-label={`${site.name} — home`}>
+			<span class="brand__mark" aria-hidden="true">{site.shortName}</span>
+			<span class="brand__name">{site.name}</span>
+		</a>
+
+		<nav class="nav" aria-label="Primary">
+			<ul role="list" class="nav__list" id="primary-nav">
+				{
+					navigation.map((item) => (
+						<li>
+							<a
+								href={withBase(item.href)}
+								class="nav__link"
+								data-nav-link
+								aria-current={isActive(path, item.href) ? 'page' : undefined}
+							>
+								{item.label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+
+		<div class="site-header__actions">
+			<ThemeToggle />
+			<button
+				type="button"
+				class="nav-toggle"
+				aria-controls="primary-nav"
+				aria-expanded="false"
+				data-nav-toggle
+			>
+				<span class="sr-only">Menu</span>
+				<Icon name="menu" class="nav-toggle__open" />
+				<Icon name="close" class="nav-toggle__close" />
+			</button>
+		</div>
+	</div>
+</header>
+
+<script>
+	function init() {
+		const header = document.querySelector<HTMLElement>('.site-header');
+		const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+		if (!header || !toggle) return;
+
+		// The header persists across navigations, so refresh aria-current manually.
+		const here = location.pathname.replace(/\/+$/, '') || '/';
+		document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]').forEach((link) => {
+			const target = new URL(link.href).pathname.replace(/\/+$/, '') || '/';
+			const active = here === target || here.startsWith(`${target}/`);
+			if (active) link.setAttribute('aria-current', 'page');
+			else link.removeAttribute('aria-current');
+		});
+
+		const setOpen = (open: boolean) => {
+			header.dataset.open = String(open);
+			toggle.setAttribute('aria-expanded', String(open));
+			document.body.style.overflow = open ? 'hidden' : '';
+		};
+		setOpen(false);
+
+		if (toggle.dataset.bound) return;
+		toggle.dataset.bound = 'true';
+		toggle.addEventListener('click', () => setOpen(header.dataset.open !== 'true'));
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && header.dataset.open === 'true') {
+				setOpen(false);
+				toggle.focus();
+			}
+		});
+
+		const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+		onScroll();
+		window.addEventListener('scroll', onScroll, { passive: true });
+	}
+	document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 50;
+		height: var(--header-h);
+		border-bottom: 1px solid transparent;
+		transition:
+			background-color var(--dur) var(--ease-out),
+			border-color var(--dur) var(--ease-out);
+	}
+
+	.site-header.is-scrolled,
+	.site-header[data-open='true'] {
+		background: var(--header-bg);
+		border-bottom-color: var(--border);
+		backdrop-filter: saturate(140%) blur(16px);
+		-webkit-backdrop-filter: saturate(140%) blur(16px);
+	}
+
+	.site-header__inner {
+		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-5);
+	}
+
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-3);
+		text-decoration: none;
+		font-weight: 500;
+		letter-spacing: -0.01em;
+	}
+
+	.brand__mark {
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-sm);
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		letter-spacing: 0.06em;
+		color: var(--accent);
+		transition: border-color var(--dur) var(--ease-out);
+	}
+
+	.brand:hover .brand__mark {
+		border-color: var(--accent-line);
+	}
+
+	.brand__name {
+		font-size: var(--text-sm);
+	}
+
+	.nav__list {
+		display: flex;
+		gap: var(--space-1);
+	}
+
+	.nav__link {
+		position: relative;
+		display: block;
+		padding: var(--space-2) var(--space-3);
+		font-size: var(--text-sm);
+		color: var(--text-muted);
+		text-decoration: none;
+		border-radius: var(--radius-sm);
+	}
+
+	.nav__link:hover {
+		color: var(--text);
+	}
+
+	.nav__link[aria-current='page'] {
+		color: var(--text);
+	}
+
+	.nav__link[aria-current='page']::after {
+		content: '';
+		position: absolute;
+		left: var(--space-3);
+		right: var(--space-3);
+		bottom: 0.15rem;
+		height: 1px;
+		background: var(--accent);
+	}
+
+	.site-header__actions {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.nav-toggle {
+		display: none;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: 999px;
+		border: 1px solid var(--border);
+		color: var(--text);
+	}
+
+	.nav-toggle :global(svg) {
+		grid-area: 1 / 1;
+	}
+
+	.nav-toggle :global(.nav-toggle__close),
+	[data-open='true'] .nav-toggle :global(.nav-toggle__open) {
+		display: none;
+	}
+
+	[data-open='true'] .nav-toggle :global(.nav-toggle__close) {
+		display: block;
+	}
+
+	@media (max-width: 960px) {
+		.nav-toggle {
+			display: grid;
+		}
+
+		.nav {
+			position: fixed;
+			inset: var(--header-h) 0 0;
+			background: var(--bg);
+			padding: var(--space-6) var(--gutter);
+			opacity: 0;
+			visibility: hidden;
+			transform: translateY(-8px);
+			transition:
+				opacity var(--dur) var(--ease-out),
+				transform var(--dur) var(--ease-out),
+				visibility 0s linear var(--dur);
+		}
+
+		[data-open='true'] .nav {
+			opacity: 1;
+			visibility: visible;
+			transform: none;
+			transition-delay: 0s;
+		}
+
+		.nav__list {
+			flex-direction: column;
+			gap: 0;
+		}
+
+		.nav__link {
+			padding: var(--space-4) 0;
+			font-size: var(--text-xl);
+			letter-spacing: -0.02em;
+			color: var(--text);
+			border-bottom: 1px solid var(--border);
+			border-radius: 0;
+		}
+
+		.nav__link[aria-current='page'] {
+			color: var(--accent);
+		}
+
+		.nav__link[aria-current='page']::after {
+			display: none;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.brand__name {
+			display: none;
+		}
+	}
+</style>

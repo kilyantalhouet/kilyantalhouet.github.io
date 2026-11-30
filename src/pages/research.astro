@@ -1,0 +1,161 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import PublicationList from '../components/sections/PublicationList.astro';
+import RecordList from '../components/sections/RecordList.astro';
+import InterestGrid from '../components/sections/InterestGrid.astro';
+import { getInterests, getPublications, getSupervision, getTalks } from '../lib/content';
+import { supervisionToRecord, talkToRecord } from '../lib/records';
+import { site } from '../config/site';
+
+const [interests, publications, supervision, talks] = await Promise.all([
+	getInterests(),
+	getPublications(),
+	getSupervision(),
+	getTalks(),
+]);
+
+const masters = supervision.filter((s) => s.data.level === 'master' || s.data.level === 'phd');
+const bachelors = supervision.filter((s) => s.data.level === 'bachelor' || s.data.level === 'other');
+
+// Sections with no entries are hidden entirely, along with their jump links.
+const hasTalks = talks.length > 0;
+const hasSupervision = supervision.length > 0;
+
+const jump = [
+	{ id: 'interests', label: 'Interests' },
+	{ id: 'publications', label: 'Publications' },
+	...(hasTalks ? [{ id: 'talks', label: 'Conferences & talks' }] : []),
+	...(hasSupervision ? [{ id: 'supervision', label: 'Supervised theses' }] : []),
+];
+
+const leadParts = ['Research interests', 'scientific publications'];
+if (hasTalks) leadParts.push('conference presentations');
+if (hasSupervision) leadParts.push('supervised theses');
+const lead = `${leadParts.slice(0, -1).join(', ')}${leadParts.length > 1 ? ' and ' : ''}${leadParts.at(-1)}.`;
+---
+
+<BaseLayout
+	title="Research"
+	description={`${lead.slice(0, -1)} — ${site.name}.`}
+>
+	<PageHero
+		index="04"
+		eyebrow="Research"
+		title="Research & academic work"
+		lead={lead}
+	>
+		<nav class="jump" aria-label="On this page">
+			{jump.map((j) => <a href={`#${j.id}`}>{j.label}</a>)}
+		</nav>
+	</PageHero>
+
+	<section class="section" aria-labelledby="interests">
+		<div class="container">
+			<SectionHeading index="4.1" eyebrow="Focus" title="Research interests" id="interests" />
+			<InterestGrid interests={interests} />
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="publications">
+		<div class="container">
+			<SectionHeading
+				index="4.2"
+				eyebrow="Publications"
+				title="Scientific publications"
+				id="publications"
+				align="split"
+				lead="Peer-reviewed journal and conference publications. Titles link to the DOI."
+			/>
+			{
+				publications.length > 0 ? (
+					<PublicationList publications={publications} />
+				) : (
+					<p class="muted">No publications listed yet.</p>
+				)
+			}
+		</div>
+	</section>
+
+	{
+		hasTalks && (
+			<section class="section" aria-labelledby="talks">
+				<div class="container">
+					<SectionHeading index="4.3" eyebrow="Dissemination" title="Conferences & presentations" id="talks" />
+					<RecordList items={talks.map(talkToRecord)} icon="mic" emptyText="No presentations listed yet." />
+				</div>
+			</section>
+		)
+	}
+
+	{
+		hasSupervision && (
+			<section class="section" aria-labelledby="supervision">
+				<div class="container">
+					<SectionHeading
+						index="4.4"
+						eyebrow="Mentoring"
+						title="Supervised theses"
+						id="supervision"
+						align="split"
+						lead="Bachelor's and master's theses supervised or co-supervised."
+					/>
+					<div class="sup">
+						<section aria-labelledby="sup-master">
+							<h3 id="sup-master" class="sup__title eyebrow">Master's theses</h3>
+							<RecordList
+								items={masters.map(supervisionToRecord)}
+								icon="users"
+								headingLevel="h4"
+								emptyText="No master's theses listed yet."
+							/>
+						</section>
+						<section aria-labelledby="sup-bachelor">
+							<h3 id="sup-bachelor" class="sup__title eyebrow">Bachelor's theses</h3>
+							<RecordList
+								items={bachelors.map(supervisionToRecord)}
+								icon="users"
+								headingLevel="h4"
+								emptyText="No bachelor's theses listed yet."
+							/>
+						</section>
+					</div>
+				</div>
+			</section>
+		)
+	}
+
+</BaseLayout>
+
+<style>
+	.jump {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+
+	.jump a {
+		padding: var(--space-2) var(--space-4);
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		font-size: var(--text-sm);
+		color: var(--text-muted);
+		text-decoration: none;
+	}
+
+	.jump a:hover {
+		border-color: var(--accent-line);
+		color: var(--accent);
+	}
+
+	.sup {
+		display: grid;
+		gap: var(--space-8);
+	}
+
+	.sup__title {
+		margin-bottom: var(--space-4);
+		color: var(--accent);
+	}
+</style>

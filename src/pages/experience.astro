@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import Timeline from '../components/sections/Timeline.astro';
+import { getEducation, getExperience } from '../lib/content';
+import { educationToTimeline, experienceToTimeline } from '../lib/timeline';
+import { site } from '../config/site';
+
+const [education, work, internships] = await Promise.all([
+	getEducation(),
+	getExperience('work'),
+	getExperience('internship'),
+]);
+
+const sections = [
+	{
+		id: 'work',
+		index: '2.1',
+		eyebrow: 'Career',
+		title: 'Professional experience',
+		items: work.map(experienceToTimeline),
+	},
+	{
+		id: 'internships',
+		index: '2.2',
+		eyebrow: 'Industry and research',
+		title: 'Internships',
+		items: internships.map(experienceToTimeline),
+	},
+	{
+		id: 'education',
+		index: '2.3',
+		eyebrow: 'Academic',
+		title: 'Education',
+		items: education.map(educationToTimeline),
+	},
+];
+---
+
+<BaseLayout title="Experience" description={`Professional experience, internships and education of ${site.name}.`}>
+	<PageHero
+		index="02"
+		eyebrow="Experience"
+		title="Career & education"
+		lead="Professional roles, internships and academic training, most recent first."
+	>
+		<nav class="jump" aria-label="On this page">
+			{sections.map((s) => <a href={`#${s.id}`}>{s.title}</a>)}
+		</nav>
+	</PageHero>
+
+	{
+		sections.map((s) => (
+			<section class="section" aria-labelledby={s.id}>
+				<div class="container">
+					<SectionHeading index={s.index} eyebrow={s.eyebrow} title={s.title} id={s.id} />
+					{s.items.length > 0 ? <Timeline items={s.items} /> : <p class="muted">Nothing listed yet.</p>}
+				</div>
+			</section>
+		))
+	}
+</BaseLayout>
+
+<style>
+	.jump {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+
+	.jump a {
+		padding: var(--space-2) var(--space-4);
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		font-size: var(--text-sm);
+		color: var(--text-muted);
+		text-decoration: none;
+	}
+
+	.jump a:hover {
+		border-color: var(--accent-line);
+		color: var(--accent);
+	}
+</style>

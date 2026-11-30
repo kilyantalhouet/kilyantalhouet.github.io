@@ -1,0 +1,149 @@
+---
+/**
+ * Generic, compact list for dated records — used for awards, talks and thesis
+ * supervision. Pages map their collection entries to `RecordItem`.
+ */
+import Icon, { type IconName } from '../ui/Icon.astro';
+import PlaceholderBadge from '../ui/PlaceholderBadge.astro';
+import Tag from '../ui/Tag.astro';
+import type { RecordItem } from '../../lib/records';
+
+interface Props {
+	items: RecordItem[];
+	icon?: IconName;
+	headingLevel?: 'h2' | 'h3' | 'h4';
+	emptyText?: string;
+}
+
+const { items, icon, headingLevel = 'h3', emptyText = 'Nothing listed yet.' } = Astro.props;
+const Heading = headingLevel;
+---
+
+{
+	items.length === 0 ? (
+		<p class="muted">{emptyText}</p>
+	) : (
+		<ul class="records" role="list" data-reveal-group>
+			{items.map((item) => (
+				<li class="rec" data-reveal>
+					<p class="rec__when mono">{item.when}</p>
+					<div class="rec__main">
+						<div class="rec__labels">
+							{icon && <Icon name={icon} size={14} class="rec__icon" />}
+							{item.label && <span class="eyebrow">{item.label}</span>}
+							{item.tags?.map((t) => (
+								<Tag>{t}</Tag>
+							))}
+							<PlaceholderBadge show={item.placeholder} />
+						</div>
+						<Heading class="rec__title">
+							{item.href ? (
+								<a href={item.href} target="_blank" rel="noopener noreferrer">
+									{item.title}
+								</a>
+							) : (
+								item.title
+							)}
+						</Heading>
+						{item.subtitle && <p class="rec__sub">{item.subtitle}</p>}
+						{item.description && <p class="rec__desc">{item.description}</p>}
+						{item.links && item.links.length > 0 && (
+							<p class="rec__links">
+								{item.links.map((l) => (
+									<a href={l.href} target="_blank" rel="noopener noreferrer">
+										{l.label} <Icon name="arrow-up-right" size={12} />
+									</a>
+								))}
+							</p>
+						)}
+					</div>
+				</li>
+			))}
+		</ul>
+	)
+}
+
+<style>
+	.records {
+		border-top: 1px solid var(--border);
+	}
+
+	.rec {
+		display: grid;
+		gap: var(--space-2);
+		padding-block: var(--space-5);
+		border-bottom: 1px solid var(--border);
+	}
+
+	@media (min-width: 700px) {
+		.rec {
+			grid-template-columns: 9rem 1fr;
+			gap: var(--space-6);
+		}
+	}
+
+	.rec__when {
+		font-size: var(--text-sm);
+		color: var(--text-subtle);
+		padding-top: 0.1rem;
+	}
+
+	.rec__labels {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2) var(--space-3);
+		margin-bottom: var(--space-2);
+	}
+
+	.rec__labels:empty {
+		display: none;
+	}
+
+	.rec :global(.rec__icon) {
+		color: var(--accent);
+	}
+
+	.rec__title {
+		font-size: var(--text-md);
+		font-weight: 500;
+	}
+
+	.rec__title a {
+		text-decoration: none;
+	}
+
+	.rec__sub {
+		margin-top: var(--space-1);
+		color: var(--text-muted);
+		font-size: var(--text-sm);
+	}
+
+	.rec__desc {
+		margin-top: var(--space-2);
+		color: var(--text-muted);
+		font-size: var(--text-sm);
+		max-width: 66ch;
+	}
+
+	.rec__links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-4);
+		margin-top: var(--space-3);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+	}
+
+	.rec__links a {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		color: var(--text-muted);
+		text-decoration: none;
+	}
+
+	.rec__links a:hover {
+		color: var(--accent);
+	}
+</style>

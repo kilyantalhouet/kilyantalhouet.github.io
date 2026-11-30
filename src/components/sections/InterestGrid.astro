@@ -1,0 +1,93 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import PlaceholderBadge from '../ui/PlaceholderBadge.astro';
+import Tag from '../ui/Tag.astro';
+
+interface Props {
+	interests: CollectionEntry<'interests'>[];
+}
+
+const { interests } = Astro.props;
+---
+
+<ol class="interests" role="list" data-reveal-group>
+	{
+		interests.map(({ data }, i) => (
+			<li class="interest" data-reveal>
+				<div class="interest__head">
+					<span class="interest__num mono">R.{String(i + 1).padStart(2, '0')}</span>
+					<PlaceholderBadge show={data.placeholder} />
+				</div>
+				<h3 class="interest__title">{data.title}</h3>
+				<p class="interest__desc">{data.description}</p>
+				{data.keywords.length > 0 && (
+					<div class="interest__tags">
+						{data.keywords.map((k) => (
+							<Tag>{k}</Tag>
+						))}
+					</div>
+				)}
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	.interests {
+		display: grid;
+		gap: var(--space-5);
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+	}
+
+	.interest {
+		position: relative;
+		padding: var(--space-6) var(--space-5) var(--space-5);
+		border-top: 1px solid var(--border-strong);
+	}
+
+	.interest::before {
+		content: '';
+		position: absolute;
+		top: -1px;
+		left: 0;
+		width: 3rem;
+		height: 1px;
+		background: var(--accent);
+		transition: width var(--dur-slow) var(--ease-out);
+	}
+
+	.interest:hover::before {
+		width: 100%;
+	}
+
+	.interest__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		margin-bottom: var(--space-4);
+	}
+
+	.interest__num {
+		font-size: var(--text-xs);
+		color: var(--accent);
+		letter-spacing: 0.08em;
+	}
+
+	.interest__title {
+		font-size: var(--text-lg);
+		font-weight: 500;
+	}
+
+	.interest__desc {
+		margin-top: var(--space-3);
+		color: var(--text-muted);
+	}
+
+	.interest__tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-top: var(--space-4);
+	}
+</style>

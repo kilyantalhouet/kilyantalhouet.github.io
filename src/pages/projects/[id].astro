@@ -1,0 +1,349 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCover from '../../components/projects/ProjectCover.astro';
+import ProjectCard from '../../components/projects/ProjectCard.astro';
+import MediaGallery from '../../components/media/MediaGallery.astro';
+import Button from '../../components/ui/Button.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Tag from '../../components/ui/Tag.astro';
+import PlaceholderBadge from '../../components/ui/PlaceholderBadge.astro';
+import { getCategory } from '../../config/categories';
+import { getProjects, type Project } from '../../lib/content';
+import { formatRange } from '../../lib/dates';
+import { labels } from '../../lib/labels';
+import { withBase } from '../../lib/paths';
+
+export async function getStaticPaths() {
+	const projects = await getProjects();
+	return projects.map((project, i) => ({
+		params: { id: project.id },
+		props: {
+			project,
+			prev: projects[i - 1],
+			next: projects[i + 1],
+			related: projects
+				.filter((p) => p.id !== project.id && p.data.category === project.data.category)
+				.slice(0, 2),
+		},
+	}));
+}
+
+interface Props {
+	project: Project;
+	prev?: Project;
+	next?: Project;
+	related: Project[];
+}
+
+const { project, prev, next, related } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const category = getCategory(data.category);
+
+const facts = [
+	{ label: 'Category', value: category.label },
+	{ label: 'Period', value: formatRange(data.date, data.endDate) },
+	{ label: 'Status', value: labels.projectStatus[data.status] },
+	data.role && { label: 'Role', value: data.role },
+	data.context && { label: 'Context', value: data.context },
+].filter(Boolean) as { label: string; value: string }[];
+
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'CreativeWork',
+	name: data.title,
+	abstract: data.summary,
+	dateCreated: data.date,
+	keywords: [...data.tags, ...data.tools].join(', '),
+};
+---
+
+<BaseLayout title={data.title} description={data.summary} type="article" jsonLd={[jsonLd]}>
+	<article>
+		<header class="ph">
+			<div class="container">
+				<a href={withBase(`/projects?category=${data.category}`)} class="ph__back" data-reveal>
+					<Icon name="arrow-right" size={14} class="ph__back-icon" />
+					{category.label}
+				</a>
+				<div class="ph__labels" data-reveal>
+					<Tag variant="accent">{labels.projectStatus[data.status]}</Tag>
+					<PlaceholderBadge show={data.placeholder} />
+					{data.draft && <Tag variant="outline">Draft — hidden in production</Tag>}
+				</div>
+				<h1 class="ph__title" data-reveal>{data.title}</h1>
+				<p class="ph__summary lead" data-reveal>{data.summary}</p>
+			</div>
+		</header>
+
+		<div class="container">
+			<div class="ph__cover" data-reveal>
+				<ProjectCover
+					category={data.category}
+					cover={data.cover}
+					alt={data.coverAlt ?? ''}
+					position={data.coverPosition}
+					eager
+					sizes="(min-width: 1200px) 1200px, 100vw"
+					transitionName={`project-cover-${project.id}`}
+				/>
+			</div>
+		</div>
+
+		<div class="container body">
+			<aside class="facts" aria-label="Project details" data-reveal>
+				<dl>
+					{
+						facts.map((f) => (
+							<div class="fact">
+								<dt class="eyebrow">{f.label}</dt>
+								<dd>{f.value}</dd>
+							</div>
+						))
+					}
+				</dl>
+				{
+					data.tools.length > 0 && (
+						<div class="fact">
+							<p class="eyebrow">Tools</p>
+							<div class="chips">
+								{data.tools.map((t) => (
+									<Tag>{t}</Tag>
+								))}
+							</div>
+						</div>
+					)
+				}
+				{
+					data.tags.length > 0 && (
+						<div class="fact">
+							<p class="eyebrow">Topics</p>
+							<div class="chips">
+								{data.tags.map((t) => (
+									<Tag variant="outline">{t}</Tag>
+								))}
+							</div>
+						</div>
+					)
+				}
+				{
+					data.links.length > 0 && (
+						<div class="fact links">
+							{data.links.map((l) => (
+								<Button href={l.href} icon="arrow-up-right">
+									{l.label}
+								</Button>
+							))}
+						</div>
+					)
+				}
+			</aside>
+
+			<div class="main">
+				<div class="prose" data-reveal>
+					<Content />
+				</div>
+
+				{
+					data.media.length > 0 && (
+						<section class="gallery" aria-labelledby="media-heading">
+							<h2 id="media-heading" class="eyebrow gallery__title">
+								Media
+							</h2>
+							<MediaGallery media={data.media} />
+						</section>
+					)
+				}
+			</div>
+		</div>
+
+		<nav class="container pager" aria-label="More projects">
+			{
+				prev ? (
+					<a href={withBase(`/projects/${prev.id}`)} class="pager__link">
+						<span class="eyebrow">Previous</span>
+						<span>{prev.data.title}</span>
+					</a>
+				) : (
+					<span />
+				)
+			}
+			{
+				next && (
+					<a href={withBase(`/projects/${next.id}`)} class="pager__link pager__link--next">
+						<span class="eyebrow">Next</span>
+						<span>{next.data.title}</span>
+					</a>
+				)
+			}
+		</nav>
+	</article>
+
+	{
+		related.length > 0 && (
+			<section class="section" aria-labelledby="related">
+				<div class="container">
+					<h2 id="related" class="related__title">
+						More in {category.label}
+					</h2>
+					<div class="related">
+						{related.map((p) => (
+							<ProjectCard project={p} />
+						))}
+					</div>
+				</div>
+			</section>
+		)
+	}
+</BaseLayout>
+
+<style>
+	.ph {
+		padding-block: clamp(3rem, 2rem + 4vw, 6rem) var(--space-7);
+	}
+
+	.ph__back {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--text-subtle);
+		text-decoration: none;
+	}
+
+	.ph__back :global(.ph__back-icon) {
+		transform: rotate(180deg);
+		transition: transform var(--dur) var(--ease-out);
+	}
+
+	.ph__back:hover :global(.ph__back-icon) {
+		transform: rotate(180deg) translateX(3px);
+	}
+
+	.ph__labels {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3);
+		margin-top: var(--space-6);
+	}
+
+	.ph__title {
+		margin-top: var(--space-4);
+		max-width: 18ch;
+	}
+
+	.ph__summary {
+		margin-top: var(--space-5);
+	}
+
+	.ph__cover {
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+	}
+
+	.ph__cover :global(.cover) {
+		aspect-ratio: 21 / 9;
+	}
+
+	@media (max-width: 700px) {
+		.ph__cover :global(.cover) {
+			aspect-ratio: 16 / 10;
+		}
+	}
+
+	.body {
+		display: grid;
+		gap: var(--space-7);
+		padding-block: var(--space-8);
+	}
+
+	@media (min-width: 960px) {
+		.body {
+			grid-template-columns: 280px 1fr;
+			gap: var(--space-9);
+			align-items: start;
+		}
+
+		.facts {
+			position: sticky;
+			top: calc(var(--header-h) + var(--space-6));
+		}
+	}
+
+	.facts dl {
+		border-top: 1px solid var(--border);
+	}
+
+	.fact {
+		padding-block: var(--space-4);
+		border-bottom: 1px solid var(--border);
+	}
+
+	.fact dd {
+		margin-top: var(--space-1);
+		color: var(--text);
+		font-size: var(--text-sm);
+	}
+
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-top: var(--space-3);
+	}
+
+	.links {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--space-3);
+		border-bottom: 0;
+	}
+
+	.gallery {
+		margin-top: var(--space-9);
+	}
+
+	.gallery__title {
+		margin-bottom: var(--space-5);
+		padding-bottom: var(--space-3);
+		border-bottom: 1px solid var(--border);
+	}
+
+	.pager {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--space-5);
+		padding-block: var(--space-6);
+		border-top: 1px solid var(--border);
+	}
+
+	.pager__link {
+		display: grid;
+		gap: var(--space-1);
+		text-decoration: none;
+		font-weight: 450;
+	}
+
+	.pager__link--next {
+		text-align: right;
+		justify-items: end;
+	}
+
+	.related__title {
+		font-size: var(--text-xl);
+		margin-bottom: var(--space-6);
+	}
+
+	.related {
+		display: grid;
+		gap: var(--space-5);
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+	}
+</style>

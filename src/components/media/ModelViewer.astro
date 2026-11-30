@@ -1,0 +1,103 @@
+---
+/**
+ * Interactive 3D model (.glb / .gltf) using Google's <model-viewer> web component.
+ * The ~1 MB viewer library is only downloaded on pages that contain a model,
+ * and only once the model scrolls near the viewport.
+ */
+import { withBase } from '../../lib/paths';
+
+interface Props {
+	src: string;
+	alt: string;
+	poster?: string;
+}
+
+const { src, alt, poster } = Astro.props;
+---
+
+<div class="model" data-model-wrapper>
+	<model-viewer
+		data-src={withBase(src)}
+		alt={alt}
+		poster={poster ? withBase(poster) : undefined}
+		camera-controls
+		touch-action="pan-y"
+		auto-rotate
+		auto-rotate-delay="1500"
+		rotation-per-second="18deg"
+		shadow-intensity="0.6"
+		exposure="1.05"
+		environment-image="neutral"
+		interaction-prompt="auto"
+		loading="lazy"
+		reveal="auto"
+	>
+		<div slot="progress-bar"></div>
+	</model-viewer>
+	<p class="model__hint mono" aria-hidden="true">Drag to rotate · Scroll / pinch to zoom</p>
+	<noscript><p class="model__fallback">Enable JavaScript to view the interactive 3D model.</p></noscript>
+</div>
+
+<script>
+	function init() {
+		const viewers = document.querySelectorAll<HTMLElement>('model-viewer[data-src]');
+		if (!viewers.length) return;
+
+		const load = async (el: HTMLElement) => {
+			if (!customElements.get('model-viewer')) await import('@google/model-viewer');
+			const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			if (reduced) el.removeAttribute('auto-rotate');
+			el.setAttribute('src', el.dataset.src!);
+			el.removeAttribute('data-src');
+		};
+
+		const io = new IntersectionObserver(
+			(entries) => {
+				entries.forEach((entry) => {
+					if (entry.isIntersecting) {
+						io.unobserve(entry.target);
+						load(entry.target as HTMLElement);
+					}
+				});
+			},
+			{ rootMargin: '200px' },
+		);
+		viewers.forEach((v) => io.observe(v));
+	}
+	document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+	.model {
+		position: relative;
+		aspect-ratio: 16 / 10;
+		background:
+			radial-gradient(circle at 50% 40%, var(--accent-soft), transparent 60%),
+			var(--bg-elev);
+	}
+
+	model-viewer {
+		width: 100%;
+		height: 100%;
+		--poster-color: transparent;
+		--progress-bar-color: var(--accent);
+	}
+
+	.model__hint {
+		position: absolute;
+		left: var(--space-4);
+		bottom: var(--space-3);
+		font-size: 0.6875rem;
+		letter-spacing: 0.06em;
+		color: var(--text-subtle);
+		pointer-events: none;
+	}
+
+	.model__fallback {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		color: var(--text-muted);
+	}
+</style>

@@ -1,0 +1,67 @@
+---
+/**
+ * Section heading with a technical index label, e.g. "02 — Experience".
+ */
+interface Props {
+	index?: string;
+	eyebrow: string;
+	title: string;
+	lead?: string;
+	id?: string;
+	level?: 'h1' | 'h2';
+	align?: 'start' | 'split';
+}
+
+const { index, eyebrow, title, lead, id, level = 'h2', align = 'start' } = Astro.props;
+const Heading = level;
+---
+
+<header class:list={['sh', `sh--${align}`]} data-reveal>
+	<div class="sh__main">
+		<p class="sh__eyebrow eyebrow">
+			{index && <span class="sh__index">{index}</span>}
+			<span class="sh__rule" aria-hidden="true"></span>
+			<span>{eyebrow}</span>
+		</p>
+		<Heading id={id} class="sh__title">{title}</Heading>
+	</div>
+	{lead && <p class="sh__lead lead">{lead}</p>}
+	<slot />
+</header>
+
+<style>
+	.sh {
+		display: grid;
+		gap: var(--space-5);
+		margin-bottom: var(--space-8);
+	}
+
+	@media (min-width: 900px) {
+		.sh--split {
+			grid-template-columns: 1fr 1fr;
+			align-items: end;
+			gap: var(--space-8);
+		}
+	}
+
+	.sh__eyebrow {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		margin-bottom: var(--space-4);
+	}
+
+	.sh__index {
+		color: var(--accent);
+	}
+
+	.sh__rule {
+		width: 2.5rem;
+		height: 1px;
+		background: var(--border-strong);
+	}
+
+	.sh__title {
+		max-width: 20ch;
+	}
+</style>

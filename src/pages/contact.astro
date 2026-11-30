@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import ProfileLinks from '../components/sections/ProfileLinks.astro';
+import CvDownload from '../components/sections/CvDownload.astro';
+import Button from '../components/ui/Button.astro';
+import { cv, site } from '../config/site';
+---
+
+<BaseLayout title="Contact" description={`Contact ${site.name} and find professional profiles.`}>
+	<PageHero
+		index="07"
+		eyebrow="Contact"
+		title="Get in touch"
+		lead="The best way to reach me is by email. I am based in Aachen, Germany."
+	>
+		{site.email && (
+			<Button href={`mailto:${site.email}`} variant="primary" icon="email" iconPosition="start">
+				{site.email}
+			</Button>
+		)}
+	</PageHero>
+
+	<section class="section" aria-labelledby="profiles">
+		<div class="container">
+			<h2 id="profiles" class="eyebrow contact__title">Email & professional profiles</h2>
+			<ProfileLinks />
+			<p class="contact__note muted">
+				This site is static and does not collect any data — there is no contact form. Please use email or one
+				of the profiles above.
+			</p>
+		</div>
+	</section>
+
+	{cv.available && (
+	<section class="section" aria-label="Curriculum vitae">
+		<div class="container container-narrow">
+			<CvDownload />
+		</div>
+	</section>
+	)}
+</BaseLayout>
+
+<style>
+	.contact__title {
+		margin-bottom: var(--space-5);
+	}
+
+	.contact__note {
+		margin-top: var(--space-6);
+		font-size: var(--text-sm);
+		max-width: 60ch;
+	}
+</style>

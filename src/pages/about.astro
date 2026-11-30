@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import InterestGrid from '../components/sections/InterestGrid.astro';
+import SkillGrid from '../components/sections/SkillGrid.astro';
+import { Image } from 'astro:assets';
+import portrait from '../assets/profile/portrait.jpg';
+import Button from '../components/ui/Button.astro';
+import { getInterests, getSkills } from '../lib/content';
+import { cv, site } from '../config/site';
+
+const [interests, skills] = await Promise.all([getInterests(), getSkills()]);
+---
+
+<BaseLayout
+	title="About"
+	description={`About ${site.name}: background, research interests and technical expertise.`}
+	type="profile"
+>
+	<PageHero
+		index="01"
+		eyebrow="About"
+		title="Introduction"
+		lead="Mechanical and automotive engineer with a research focus on robotics, intelligent manufacturing and industrial digitalization."
+	/>
+
+	<section class="section" aria-labelledby="bio">
+		<div class="container about">
+			<div class="about__aside" data-reveal>
+				<Image
+					src={portrait}
+					alt={`Portrait of ${site.name}`}
+					widths={[320, 640, 853]}
+					sizes="(min-width: 900px) 320px, 100vw"
+					class="portrait"
+					loading="eager"
+				/>
+				<dl class="facts">
+					<div><dt class="eyebrow">Role</dt><dd>{site.title}</dd></div>
+					<div><dt class="eyebrow">Location</dt><dd>{site.location}</dd></div>
+					<div>
+						<dt class="eyebrow">Languages</dt>
+						<dd>
+							French, Turkish (native)<br />English (full professional)<br />German (B1)
+						</dd>
+					</div>
+				</dl>
+			</div>
+			<div class="about__main" data-reveal>
+				<h2 id="bio" class="sr-only">Biography</h2>
+				<div class="prose">
+					<p>
+						I am a mechanical and automotive engineer with a research focus on robotics, intelligent
+						manufacturing and industrial digitalization. I am particularly interested in robotic
+						manipulation, computer vision and robot learning, and in how these technologies can address
+						real-world industrial challenges.
+					</p>
+					<p>
+						My experience includes XR application development, digital twins, ROS integration and
+						VR-based vehicle teleoperation. I am an Associate Researcher at Digital Additive Production
+						(DAP), RWTH Aachen University. Before that, I worked as a Spare Parts and Repair
+						Methods Engineer at Renault Group in Türkiye.
+					</p>
+					<p>
+						I hold an M.Sc. in Automotive Engineering from RWTH Aachen University and a B.Sc. in
+						Mechanical Engineering from Middle East Technical University (METU). I like to fuse
+						mechanical engineering and coding, translating research concepts into practical engineering
+						solutions, and I put new skills into practice at game jams and hackathons.
+					</p>
+				</div>
+				<div class="about__actions">
+					<Button href="/experience" icon="arrow-right">Experience</Button>
+					{cv.available && (
+						<Button href="/cv" variant="ghost" icon="arrow-right">
+							Curriculum vitae
+						</Button>
+					)}
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="research-interests">
+		<div class="container">
+			<SectionHeading index="1.1" eyebrow="Research" title="Research interests" id="research-interests" />
+			<InterestGrid interests={interests} />
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="expertise">
+		<div class="container">
+			<SectionHeading
+				index="1.2"
+				eyebrow="Capabilities"
+				title="Technical expertise"
+				id="expertise"
+				align="split"
+				lead="Tools, methods and platforms grouped by discipline."
+			/>
+			<SkillGrid skills={skills} />
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.about {
+		display: grid;
+		gap: var(--space-7);
+	}
+
+	@media (min-width: 900px) {
+		.about {
+			grid-template-columns: 320px 1fr;
+			gap: var(--space-9);
+			align-items: start;
+		}
+
+		.about__aside {
+			position: sticky;
+			top: calc(var(--header-h) + var(--space-6));
+		}
+	}
+
+	.about__aside :global(.portrait) {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 4 / 5;
+		object-fit: cover;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		background: var(--bg-elev);
+	}
+
+	.facts {
+		margin-top: var(--space-5);
+		border-top: 1px solid var(--border);
+	}
+
+	.facts > div {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--space-4);
+		padding-block: var(--space-3);
+		border-bottom: 1px solid var(--border);
+		font-size: var(--text-sm);
+	}
+
+	.facts dd {
+		color: var(--text-muted);
+		text-align: right;
+	}
+
+	.about__main .prose {
+		margin-top: var(--space-4);
+	}
+
+	.about__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-5);
+		margin-top: var(--space-7);
+	}
+</style>

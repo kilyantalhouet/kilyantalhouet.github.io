@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+---
+
+<BaseLayout title="Page not found" noindex>
+	<section class="nf">
+		<div class="container">
+			<p class="eyebrow nf__code">Error 404</p>
+			<h1>Signal lost.</h1>
+			<p class="lead nf__lead">The page you are looking for does not exist or has been moved.</p>
+			<div class="nf__actions">
+				<Button href="/" variant="primary" icon="arrow-right">Back to home</Button>
+				<Button href="/projects">Browse projects</Button>
+			</div>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.nf {
+		padding-block: clamp(5rem, 4rem + 8vw, 10rem);
+	}
+
+	.nf__code {
+		color: var(--accent);
+		margin-bottom: var(--space-4);
+	}
+
+	.nf__lead {
+		margin-top: var(--space-5);
+	}
+
+	.nf__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+		margin-top: var(--space-7);
+	}
+</style>

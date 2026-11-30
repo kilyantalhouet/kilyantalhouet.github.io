@@ -1,0 +1,91 @@
+---
+/**
+ * Click-to-load YouTube embed. No request is made to YouTube until the visitor
+ * presses play, and the privacy-enhanced youtube-nocookie.com domain is used.
+ */
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+	id: string;
+	title: string;
+}
+
+const { id, title } = Astro.props;
+---
+
+<div class="yt" data-yt={id} data-title={title}>
+	<button type="button" class="yt__play" aria-label={`Play video: ${title}`}>
+		<span class="yt__icon"><Icon name="play" size={22} /></span>
+		<span class="yt__label mono">Load video from YouTube</span>
+	</button>
+</div>
+
+<script>
+	function init() {
+		document.querySelectorAll<HTMLElement>('[data-yt]').forEach((wrap) => {
+			const btn = wrap.querySelector('button');
+			if (!btn || btn.dataset.bound) return;
+			btn.dataset.bound = 'true';
+			btn.addEventListener('click', () => {
+				const iframe = document.createElement('iframe');
+				iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(wrap.dataset.yt!)}?autoplay=1&rel=0`;
+				iframe.title = wrap.dataset.title ?? 'Video';
+				iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
+				iframe.allowFullscreen = true;
+				wrap.replaceChildren(iframe);
+				iframe.focus();
+			});
+		});
+	}
+	document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+	.yt {
+		position: relative;
+		aspect-ratio: 16 / 9;
+		background:
+			repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px 32px),
+			repeating-linear-gradient(0deg, var(--grid-line) 0 1px, transparent 1px 32px),
+			var(--bg-elev);
+	}
+
+	.yt :global(iframe) {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		border: 0;
+	}
+
+	.yt__play {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: var(--space-3);
+		color: var(--text-muted);
+	}
+
+	.yt__icon {
+		display: grid;
+		place-items: center;
+		width: 4rem;
+		height: 4rem;
+		border-radius: 50%;
+		border: 1px solid var(--accent-line);
+		color: var(--accent);
+		background: var(--accent-soft);
+		transition: transform var(--dur) var(--ease-out);
+	}
+
+	.yt__play:hover .yt__icon {
+		transform: scale(1.06);
+	}
+
+	.yt__label {
+		font-size: var(--text-xs);
+		letter-spacing: 0.06em;
+	}
+</style>

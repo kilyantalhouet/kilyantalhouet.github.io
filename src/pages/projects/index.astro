@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/layout/PageHero.astro';
+import ProjectGallery from '../../components/projects/ProjectGallery.astro';
+import { getProjects } from '../../lib/content';
+import { site } from '../../config/site';
+
+const projects = await getProjects();
+---
+
+<BaseLayout
+	title="Projects"
+	description={`Engineering and research projects by ${site.name}: robotics, computer vision, XR and mechanical design.`}
+>
+	<PageHero
+		index="03"
+		eyebrow="Projects"
+		title="Engineering & research projects"
+		lead="A selection of mechanical, robotic, immersive, simulation and software work. Filter by discipline."
+	/>
+	<section class="section">
+		<div class="container">
+			<ProjectGallery projects={projects} />
+		</div>
+	</section>
+</BaseLayout>

@@ -1,0 +1,121 @@
+---
+import { profiles, site } from '../../config/site';
+import Icon from '../ui/Icon.astro';
+import PlaceholderBadge from '../ui/PlaceholderBadge.astro';
+
+interface Props {
+	/** Also list profiles without a URL, flagged as placeholders (contact page). */
+	showMissing?: boolean;
+}
+
+const { showMissing = false } = Astro.props;
+
+const items = [
+	...(site.email
+		? [{ label: 'Email', href: `mailto:${site.email}`, icon: 'email' as const, handle: site.email }]
+		: showMissing
+			? [{ label: 'Email', href: '', icon: 'email' as const, handle: '[your.email@example.com]' }]
+			: []),
+	...profiles.filter((p) => showMissing || p.href),
+];
+---
+
+<ul class="profiles" role="list" data-reveal-group>
+	{
+		items.map((p) => {
+			const Tag = p.href ? 'a' : 'div';
+			const external = p.href.startsWith('http');
+			return (
+				<li data-reveal>
+					<Tag
+						class:list={['profile', { 'profile--missing': !p.href }]}
+						href={p.href || undefined}
+						target={external ? '_blank' : undefined}
+						rel={external ? 'noopener noreferrer me' : undefined}
+					>
+						<span class="profile__icon">
+							<Icon name={p.icon} size={20} />
+						</span>
+						<span class="profile__text">
+							<span class="profile__label">{p.label}</span>
+							<span class="profile__handle mono">{p.handle}</span>
+						</span>
+						{p.href ? <Icon name="arrow-up-right" class="profile__arrow" /> : <PlaceholderBadge />}
+					</Tag>
+				</li>
+			);
+		})
+	}
+</ul>
+
+<style>
+	.profiles {
+		display: grid;
+		gap: var(--space-3);
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+	}
+
+	.profile {
+		display: flex;
+		align-items: center;
+		gap: var(--space-4);
+		padding: var(--space-4) var(--space-5);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		background: var(--surface);
+		text-decoration: none;
+		transition:
+			border-color var(--dur) var(--ease-out),
+			background-color var(--dur) var(--ease-out);
+	}
+
+	a.profile:hover {
+		border-color: var(--accent-line);
+		color: inherit;
+	}
+
+	.profile--missing {
+		border-style: dashed;
+	}
+
+	.profile__icon {
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: var(--radius);
+		background: var(--bg-elev);
+		color: var(--accent);
+		flex-shrink: 0;
+	}
+
+	.profile__text {
+		display: grid;
+		flex: 1;
+		min-width: 0;
+	}
+
+	.profile__label {
+		font-weight: 500;
+	}
+
+	.profile__handle {
+		font-size: var(--text-xs);
+		color: var(--text-subtle);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.profile :global(.profile__arrow) {
+		color: var(--text-subtle);
+		transition:
+			color var(--dur) var(--ease-out),
+			transform var(--dur) var(--ease-out);
+	}
+
+	a.profile:hover :global(.profile__arrow) {
+		color: var(--accent);
+		transform: translate(2px, -2px);
+	}
+</style>

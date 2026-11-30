@@ -1,0 +1,176 @@
+---
+import { getCategory } from '../../config/categories';
+import type { Project } from '../../lib/content';
+import { formatDate } from '../../lib/dates';
+import { withBase } from '../../lib/paths';
+import Icon from '../ui/Icon.astro';
+import PlaceholderBadge from '../ui/PlaceholderBadge.astro';
+import Tag from '../ui/Tag.astro';
+import ProjectCover from './ProjectCover.astro';
+
+interface Props {
+	project: Project;
+	headingLevel?: 'h2' | 'h3';
+	eager?: boolean;
+}
+
+const { project, headingLevel = 'h3', eager = false } = Astro.props;
+const { data, id } = project;
+const category = getCategory(data.category);
+const allCategories = [data.category, ...data.secondaryCategories];
+const Heading = headingLevel;
+const hasModel = data.media.some((m) => m.type === 'model');
+const hasVideo = data.media.some((m) => m.type === 'video' || m.type === 'youtube');
+---
+
+<article class="card" data-categories={allCategories.join(' ')} data-reveal>
+	<ProjectCover
+		category={data.category}
+		cover={data.cover}
+		alt={data.coverAlt ?? ''}
+		position={data.coverPosition}
+		eager={eager}
+		transitionName={`project-cover-${id}`}
+	/>
+	<div class="card__body">
+		<div class="card__meta">
+			<span class="eyebrow card__cat">{category.label}</span>
+			<span class="card__date mono">{formatDate(data.date)}</span>
+		</div>
+		<Heading class="card__title">
+			<a href={withBase(`/projects/${id}`)} class="card__link">{data.title}</a>
+		</Heading>
+		<p class="card__summary">{data.summary}</p>
+		<div class="card__footer">
+			<div class="card__tags">
+				<PlaceholderBadge show={data.placeholder} />
+				{data.draft && <Tag variant="outline">Draft</Tag>}
+				{hasModel && (
+					<Tag variant="outline">
+						<Icon name="cube" size={12} /> 3D
+					</Tag>
+				)}
+				{hasVideo && (
+					<Tag variant="outline">
+						<Icon name="play" size={12} /> Video
+					</Tag>
+				)}
+			</div>
+			<Icon name="arrow-up-right" class="card__arrow" />
+		</div>
+	</div>
+</article>
+
+<style>
+	.card {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: var(--shadow);
+		transition:
+			border-color var(--dur) var(--ease-out),
+			transform var(--dur) var(--ease-out),
+			background-color var(--dur) var(--ease-out);
+	}
+
+	.card:hover,
+	.card:focus-within {
+		border-color: var(--accent-line);
+	}
+
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.card:hover {
+			transform: translateY(-3px);
+		}
+
+		.card:hover :global(.cover__img),
+		.card:hover :global(.cover__art) {
+			transform: scale(1.03);
+		}
+	}
+
+	.card__body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		padding: var(--space-5);
+		flex: 1;
+	}
+
+	.card__meta {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--space-3);
+	}
+
+	.card__cat {
+		color: var(--accent);
+	}
+
+	.card__date {
+		font-size: var(--text-xs);
+		color: var(--text-subtle);
+	}
+
+	.card__title {
+		font-size: var(--text-md);
+		font-weight: 500;
+	}
+
+	/* Whole-card click target while keeping a single, meaningful link. */
+	.card__link {
+		text-decoration: none;
+	}
+
+	.card__link::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+
+	.card__link:focus-visible {
+		outline: none;
+	}
+
+	.card:has(.card__link:focus-visible) {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+	}
+
+	.card__summary {
+		color: var(--text-muted);
+		font-size: var(--text-sm);
+		flex: 1;
+	}
+
+	.card__footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		margin-top: var(--space-2);
+	}
+
+	.card__tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+
+	.card :global(.card__arrow) {
+		color: var(--text-subtle);
+		transition:
+			color var(--dur) var(--ease-out),
+			transform var(--dur) var(--ease-out);
+	}
+
+	.card:hover :global(.card__arrow) {
+		color: var(--accent);
+		transform: translate(2px, -2px);
+	}
+</style>

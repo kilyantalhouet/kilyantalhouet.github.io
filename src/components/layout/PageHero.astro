@@ -1,0 +1,75 @@
+---
+/** Header block for inner pages: index label, title, lead and optional actions. */
+interface Props {
+	index: string;
+	eyebrow: string;
+	title: string;
+	lead?: string;
+}
+
+const { index, eyebrow, title, lead } = Astro.props;
+---
+
+<section class="page-hero">
+	<div class="container">
+		<div class="page-hero__inner" data-reveal>
+			<p class="eyebrow page-hero__eyebrow">
+				<span class="page-hero__index">{index}</span>
+				<span class="page-hero__rule" aria-hidden="true"></span>
+				{eyebrow}
+			</p>
+			<h1 class="page-hero__title">{title}</h1>
+			{lead && <p class="lead page-hero__lead">{lead}</p>}
+			<div class="page-hero__actions"><slot /></div>
+		</div>
+	</div>
+	<div class="page-hero__line" aria-hidden="true"></div>
+</section>
+
+<style>
+	.page-hero {
+		position: relative;
+		padding-block: clamp(4rem, 3rem + 6vw, 8rem) clamp(3rem, 2rem + 4vw, 5rem);
+	}
+
+	.page-hero__eyebrow {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		margin-bottom: var(--space-5);
+	}
+
+	.page-hero__index {
+		color: var(--accent);
+	}
+
+	.page-hero__rule {
+		width: 2.5rem;
+		height: 1px;
+		background: var(--border-strong);
+	}
+
+	.page-hero__title {
+		max-width: 16ch;
+	}
+
+	.page-hero__lead {
+		margin-top: var(--space-5);
+	}
+
+	.page-hero__actions:not(:empty) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+		margin-top: var(--space-6);
+	}
+
+	.page-hero__line {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 1px;
+		background: linear-gradient(90deg, transparent, var(--border-strong) 20%, var(--border-strong) 80%, transparent);
+	}
+</style>
