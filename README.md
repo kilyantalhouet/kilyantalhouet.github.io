@@ -1,7 +1,7 @@
 # Kilyan Emre Talhouet — Portfolio
 
 Source code for my engineering, research and robotics portfolio at
-**[bloodcatters.github.io](https://bloodcatters.github.io)**.
+**[kilyantalhouet.github.io](https://kilyantalhouet.github.io)**.
 
 It is a static site built with [Astro](https://docs.astro.build) and deployed to GitHub Pages.
 All content lives in Markdown and YAML files, so updating the site never requires touching
@@ -223,7 +223,7 @@ The workflow in `.github/workflows/deploy.yml` builds and deploys the site on ev
 
 1. In the GitHub repository go to **Settings → Pages → Build and deployment → Source** and
    choose **GitHub Actions**.
-2. Push to `main`. The site will be live at `https://bloodcatters.github.io`.
+2. Push to `main`. The site will be live at `https://kilyantalhouet.github.io`.
 
 To use a custom domain, add `public/CNAME` containing the domain and update `site` in
 `astro.config.mjs`.

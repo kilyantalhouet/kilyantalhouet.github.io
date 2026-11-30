@@ -3,14 +3,14 @@ import { defineConfig } from 'astro/config';
 
 // https://astro.build/config
 //
-// Deployment target: GitHub Pages user site (https://bloodcatters.github.io).
+// Deployment target: GitHub Pages user site (https://kilyantalhouet.github.io).
 // Because the repository is named `<user>.github.io`, the site is served from
 // the domain root, so no `base` path is required. If you ever move the site to a
 // project repository (e.g. `/portfolio`), set `base: '/portfolio'` and use the
 // `withBase()` helper from `src/lib/paths.ts` for every internal link (already
 // done throughout the codebase).
 export default defineConfig({
-	site: 'https://bloodcatters.github.io',
+	site: 'https://kilyantalhouet.github.io',
 	base: '/',
 	output: 'static',
 	trailingSlash: 'ignore',
